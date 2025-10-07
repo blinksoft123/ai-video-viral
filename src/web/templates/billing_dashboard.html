@@ -1,0 +1,701 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>💰 Billing Dashboard - Viral AI Video Automation</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <style>
+        .gradient-bg {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        }
+        .glass-effect {
+            backdrop-filter: blur(10px);
+            background: rgba(255, 255, 255, 0.1);
+        }
+        .card-hover {
+            transition: all 0.3s ease;
+        }
+        .card-hover:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.1);
+        }
+        .credit-meter {
+            background: linear-gradient(90deg, #ef4444 0%, #f97316 50%, #10b981 100%);
+            height: 8px;
+            border-radius: 4px;
+        }
+        .plan-card {
+            transition: all 0.3s ease;
+            position: relative;
+            overflow: hidden;
+        }
+        .plan-card:hover {
+            transform: scale(1.05);
+        }
+        .plan-card.current {
+            border: 2px solid #667eea;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+        }
+        .cost-breakdown {
+            animation: slideIn 0.5s ease-out;
+        }
+        @keyframes slideIn {
+            from {
+                opacity: 0;
+                transform: translateY(20px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+    </style>
+</head>
+<body class="bg-gray-50 min-h-screen">
+    <!-- Navigation -->
+    <nav class="gradient-bg text-white shadow-lg">
+        <div class="container mx-auto px-4 py-4">
+            <div class="flex justify-between items-center">
+                <div class="flex items-center space-x-4">
+                    <i class="fas fa-chart-pie text-2xl"></i>
+                    <h1 class="text-xl font-bold">Billing Dashboard</h1>
+                </div>
+                <div class="flex space-x-6">
+                    <a href="/" class="hover:text-gray-200 transition-colors">
+                        <i class="fas fa-home mr-2"></i>Home
+                    </a>
+                    <a href="/dashboard" class="hover:text-gray-200 transition-colors">
+                        <i class="fas fa-chart-line mr-2"></i>Projects
+                    </a>
+                    <a href="/billing" class="text-yellow-300 font-semibold">
+                        <i class="fas fa-credit-card mr-2"></i>Billing
+                    </a>
+                    <a href="/settings" class="hover:text-gray-200 transition-colors">
+                        <i class="fas fa-cog mr-2"></i>Settings
+                    </a>
+                </div>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Main Content -->
+    <div class="container mx-auto px-4 py-8">
+        <!-- User Info & Credits Overview -->
+        <div class="grid md:grid-cols-3 gap-6 mb-8">
+            <!-- Credit Balance -->
+            <div class="card-hover bg-white rounded-xl shadow-lg p-6">
+                <div class="flex items-center justify-between mb-4">
+                    <div class="flex items-center">
+                        <div class="bg-green-100 p-3 rounded-full">
+                            <i class="fas fa-coins text-green-600 text-xl"></i>
+                        </div>
+                        <div class="ml-4">
+                            <h3 class="text-lg font-semibold text-gray-800">Available Credits</h3>
+                            <p id="credit-balance" class="text-3xl font-bold text-green-600">--</p>
+                        </div>
+                    </div>
+                    <button onclick="showPurchaseModal()" class="bg-green-600 text-white px-4 py-2 rounded-lg hover:bg-green-700 transition-colors">
+                        <i class="fas fa-plus mr-2"></i>Buy Credits
+                    </button>
+                </div>
+                <div class="bg-gray-200 rounded-full h-2 mb-2">
+                    <div id="credit-meter" class="bg-green-600 h-2 rounded-full" style="width: 0%"></div>
+                </div>
+                <p class="text-sm text-gray-600">Estimated videos remaining: <span id="videos-remaining">--</span></p>
+            </div>
+
+            <!-- Monthly Usage -->
+            <div class="card-hover bg-white rounded-xl shadow-lg p-6">
+                <div class="flex items-center">
+                    <div class="bg-blue-100 p-3 rounded-full">
+                        <i class="fas fa-chart-line text-blue-600 text-xl"></i>
+                    </div>
+                    <div class="ml-4">
+                        <h3 class="text-lg font-semibold text-gray-800">This Month</h3>
+                        <p id="monthly-usage" class="text-2xl font-bold text-blue-600">--</p>
+                        <p class="text-sm text-gray-600">Videos created</p>
+                    </div>
+                </div>
+                <div class="mt-4">
+                    <p class="text-sm text-gray-600">Total spent: <span id="monthly-spent" class="font-semibold">$--</span></p>
+                    <p class="text-sm text-gray-600">Credits used: <span id="monthly-credits" class="font-semibold">--</span></p>
+                </div>
+            </div>
+
+            <!-- Current Plan -->
+            <div class="card-hover bg-white rounded-xl shadow-lg p-6">
+                <div class="flex items-center justify-between">
+                    <div class="flex items-center">
+                        <div class="bg-purple-100 p-3 rounded-full">
+                            <i class="fas fa-crown text-purple-600 text-xl"></i>
+                        </div>
+                        <div class="ml-4">
+                            <h3 class="text-lg font-semibold text-gray-800">Current Plan</h3>
+                            <p id="current-plan" class="text-2xl font-bold text-purple-600">--</p>
+                        </div>
+                    </div>
+                    <button onclick="showPlansModal()" class="bg-purple-600 text-white px-4 py-2 rounded-lg hover:bg-purple-700 transition-colors">
+                        <i class="fas fa-arrow-up mr-2"></i>Upgrade
+                    </button>
+                </div>
+                <p id="plan-details" class="text-sm text-gray-600 mt-2">--</p>
+            </div>
+        </div>
+
+        <!-- Cost Calculator -->
+        <div class="bg-white rounded-xl shadow-lg p-6 mb-8">
+            <h2 class="text-2xl font-bold text-gray-800 mb-6">
+                <i class="fas fa-calculator text-blue-600 mr-3"></i>
+                Video Cost Calculator
+            </h2>
+            
+            <div class="grid md:grid-cols-2 gap-8">
+                <!-- Calculator Form -->
+                <div>
+                    <form id="costCalculatorForm" class="space-y-4">
+                        <div>
+                            <label class="block text-sm font-medium text-gray-700 mb-2">Video Topic</label>
+                            <input type="text" id="calc-topic" name="topic" 
+                                placeholder="e.g., 5 AI Tools That Will Change Everything"
+                                class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent">
+                        </div>
+
+                        <div class="grid md:grid-cols-2 gap-4">
+                            <div>
+                                <label class="block text-sm font-medium text-gray-700 mb-2">Duration</label>
+                                <select id="calc-duration" name="duration" class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500">
+                                    <option value="30-60 seconds">30-60 seconds</option>
+                                    <option value="1-2 minutes">1-2 minutes</option>
+                                    <option value="2-3 minutes" selected>2-3 minutes</option>
+                                    <option value="3-5 minutes">3-5 minutes</option>
+                                    <option value="5-10 minutes">5-10 minutes</option>
+                                </select>
+                            </div>
+                            
+                            <div>
+                                <label class="block text-sm font-medium text-gray-700 mb-2">Language</label>
+                                <select id="calc-language" name="language" class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500">
+                                    <option value="english">English</option>
+                                    <option value="french">French</option>
+                                </select>
+                            </div>
+                        </div>
+
+                        <div class="grid md:grid-cols-2 gap-4">
+                            <div>
+                                <label class="block text-sm font-medium text-gray-700 mb-2">Max Words</label>
+                                <select id="calc-words" name="max_words" class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500">
+                                    <option value="300">300 words</option>
+                                    <option value="400" selected>400 words</option>
+                                    <option value="500">500 words</option>
+                                    <option value="600">600 words</option>
+                                </select>
+                            </div>
+                            
+                            <div>
+                                <label class="block text-sm font-medium text-gray-700 mb-2">Voice Style</label>
+                                <select id="calc-voice" name="voice_style" class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500">
+                                    <option value="conversational" selected>Conversational</option>
+                                    <option value="energetic">Energetic</option>
+                                    <option value="professional">Professional</option>
+                                    <option value="dramatic">Dramatic</option>
+                                </select>
+                            </div>
+                        </div>
+
+                        <button type="button" onclick="calculateCost()" 
+                            class="w-full bg-blue-600 text-white py-3 px-6 rounded-lg hover:bg-blue-700 transition-colors font-semibold">
+                            <i class="fas fa-calculator mr-2"></i>Calculate Cost
+                        </button>
+                    </form>
+                </div>
+
+                <!-- Cost Breakdown -->
+                <div id="costBreakdown" class="cost-breakdown hidden">
+                    <div class="bg-gradient-to-r from-blue-50 to-purple-50 rounded-lg p-6">
+                        <h3 class="text-xl font-bold text-gray-800 mb-4">Estimated Cost</h3>
+                        
+                        <div class="space-y-3 mb-6">
+                            <div class="flex justify-between items-center">
+                                <span class="text-gray-600">Script Generation</span>
+                                <span id="script-cost" class="font-semibold">$--</span>
+                            </div>
+                            <div class="flex justify-between items-center">
+                                <span class="text-gray-600">Voice Synthesis</span>
+                                <span id="voice-cost" class="font-semibold">$--</span>
+                            </div>
+                            <div class="flex justify-between items-center">
+                                <span class="text-gray-600">Video Creation</span>
+                                <span id="video-cost" class="font-semibold">$--</span>
+                            </div>
+                            <div class="flex justify-between items-center">
+                                <span class="text-gray-600">Thumbnail</span>
+                                <span id="thumbnail-cost" class="font-semibold">$--</span>
+                            </div>
+                            <hr class="border-gray-300">
+                            <div class="flex justify-between items-center text-lg font-bold">
+                                <span>Total Cost</span>
+                                <span id="total-cost" class="text-blue-600">$--</span>
+                            </div>
+                            <div class="flex justify-between items-center text-lg font-bold">
+                                <span>Credits Required</span>
+                                <span id="credits-required" class="text-purple-600">--</span>
+                            </div>
+                        </div>
+
+                        <div id="cost-warnings" class="space-y-2 hidden">
+                            <!-- Warnings will be inserted here -->
+                        </div>
+
+                        <button onclick="createVideoFromCalculator()" 
+                            class="w-full bg-green-600 text-white py-3 px-6 rounded-lg hover:bg-green-700 transition-colors font-semibold">
+                            <i class="fas fa-play mr-2"></i>Create This Video
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Usage Statistics -->
+        <div class="grid md:grid-cols-2 gap-6 mb-8">
+            <!-- Usage Chart -->
+            <div class="bg-white rounded-xl shadow-lg p-6">
+                <h3 class="text-xl font-bold text-gray-800 mb-4">
+                    <i class="fas fa-chart-area text-green-600 mr-2"></i>
+                    30-Day Usage Trend
+                </h3>
+                <canvas id="usageChart" width="400" height="200"></canvas>
+            </div>
+
+            <!-- Cost Breakdown Chart -->
+            <div class="bg-white rounded-xl shadow-lg p-6">
+                <h3 class="text-xl font-bold text-gray-800 mb-4">
+                    <i class="fas fa-chart-pie text-purple-600 mr-2"></i>
+                    Cost Breakdown
+                </h3>
+                <canvas id="costChart" width="400" height="200"></canvas>
+            </div>
+        </div>
+
+        <!-- Transaction History -->
+        <div class="bg-white rounded-xl shadow-lg p-6 mb-8">
+            <div class="flex justify-between items-center mb-6">
+                <h3 class="text-xl font-bold text-gray-800">
+                    <i class="fas fa-history text-gray-600 mr-2"></i>
+                    Recent Transactions
+                </h3>
+                <div class="flex space-x-2">
+                    <button class="bg-gray-500 text-white px-4 py-2 rounded-lg hover:bg-gray-600 transition-colors">
+                        <i class="fas fa-download mr-2"></i>Export
+                    </button>
+                    <button onclick="refreshTransactions()" class="bg-blue-600 text-white px-4 py-2 rounded-lg hover:bg-blue-700 transition-colors">
+                        <i class="fas fa-sync-alt mr-2"></i>Refresh
+                    </button>
+                </div>
+            </div>
+            
+            <div class="overflow-x-auto">
+                <table class="w-full table-auto">
+                    <thead class="bg-gray-50">
+                        <tr>
+                            <th class="px-4 py-3 text-left text-sm font-medium text-gray-900">Date</th>
+                            <th class="px-4 py-3 text-left text-sm font-medium text-gray-900">Type</th>
+                            <th class="px-4 py-3 text-left text-sm font-medium text-gray-900">Description</th>
+                            <th class="px-4 py-3 text-right text-sm font-medium text-gray-900">Amount</th>
+                            <th class="px-4 py-3 text-right text-sm font-medium text-gray-900">Balance After</th>
+                        </tr>
+                    </thead>
+                    <tbody id="transactionHistory">
+                        <!-- Transactions will be loaded here -->
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+        <!-- Subscription Plans -->
+        <div class="bg-white rounded-xl shadow-lg p-6">
+            <h3 class="text-2xl font-bold text-gray-800 mb-6 text-center">
+                <i class="fas fa-crown text-yellow-500 mr-2"></i>
+                Choose Your Plan
+            </h3>
+            
+            <div class="grid md:grid-cols-4 gap-6" id="subscriptionPlans">
+                <!-- Plans will be loaded here -->
+            </div>
+        </div>
+    </div>
+
+    <!-- Purchase Credits Modal -->
+    <div id="purchaseModal" class="fixed inset-0 bg-black bg-opacity-50 hidden items-center justify-center z-50">
+        <div class="bg-white rounded-lg p-8 max-w-md mx-4">
+            <h3 class="text-2xl font-bold text-gray-800 mb-4">Purchase Credits</h3>
+            <form id="purchaseForm">
+                <div class="mb-4">
+                    <label class="block text-sm font-medium text-gray-700 mb-2">Credit Amount</label>
+                    <select id="creditAmount" class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500">
+                        <option value="10">10 Credits - $10</option>
+                        <option value="25">25 Credits - $25 (Best Value)</option>
+                        <option value="50">50 Credits - $50</option>
+                        <option value="100">100 Credits - $100</option>
+                    </select>
+                </div>
+                <div class="flex space-x-4">
+                    <button type="button" onclick="closePurchaseModal()" 
+                        class="flex-1 bg-gray-500 text-white py-2 px-4 rounded-lg hover:bg-gray-600 transition-colors">
+                        Cancel
+                    </button>
+                    <button type="submit" 
+                        class="flex-1 bg-green-600 text-white py-2 px-4 rounded-lg hover:bg-green-700 transition-colors">
+                        Purchase
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- JavaScript -->
+    <script>
+        // Global data
+        let userData = {};
+        let usageStats = {};
+        let currentCostEstimate = null;
+
+        // Initialize dashboard
+        document.addEventListener('DOMContentLoaded', function() {
+            loadUserData();
+            loadUsageStats();
+            loadTransactionHistory();
+            loadSubscriptionPlans();
+        });
+
+        // Load user data and credits
+        async function loadUserData() {
+            try {
+                const response = await fetch('/api/user/credits');
+                userData = await response.json();
+                
+                document.getElementById('credit-balance').textContent = userData.balance || '0.00';
+                
+                // Calculate credit meter percentage
+                const maxCredits = 100; // Arbitrary max for meter
+                const percentage = Math.min((userData.balance / maxCredits) * 100, 100);
+                document.getElementById('credit-meter').style.width = percentage + '%';
+                
+                // Estimate remaining videos (assuming $3 average per video)
+                const estimatedVideos = Math.floor(userData.balance / 3);
+                document.getElementById('videos-remaining').textContent = estimatedVideos;
+                
+            } catch (error) {
+                console.error('Failed to load user data:', error);
+            }
+        }
+
+        // Load usage statistics
+        async function loadUsageStats() {
+            try {
+                const response = await fetch('/api/user/usage-stats?days=30');
+                usageStats = await response.json();
+                
+                document.getElementById('monthly-usage').textContent = usageStats.videos_generated || '0';
+                document.getElementById('monthly-spent').textContent = (usageStats.total_cost || 0).toFixed(2);
+                document.getElementById('monthly-credits').textContent = (usageStats.credits_used || 0).toFixed(2);
+                
+                updateCharts();
+                
+            } catch (error) {
+                console.error('Failed to load usage stats:', error);
+            }
+        }
+
+        // Calculate video cost
+        async function calculateCost() {
+            try {
+                const formData = {
+                    topic: document.getElementById('calc-topic').value || 'Sample video topic',
+                    duration: document.getElementById('calc-duration').value,
+                    language: document.getElementById('calc-language').value,
+                    max_words: parseInt(document.getElementById('calc-words').value),
+                    voice_style: document.getElementById('calc-voice').value,
+                    format: '16:9',
+                    thumbnail_style: 'eye-catching'
+                };
+
+                const response = await fetch('/api/calculate-cost', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                    },
+                    body: JSON.stringify(formData)
+                });
+
+                currentCostEstimate = await response.json();
+                displayCostBreakdown(currentCostEstimate);
+
+            } catch (error) {
+                console.error('Cost calculation failed:', error);
+                alert('Failed to calculate cost. Please try again.');
+            }
+        }
+
+        // Display cost breakdown
+        function displayCostBreakdown(estimate) {
+            document.getElementById('script-cost').textContent = '$' + estimate.openai_cost.toFixed(3);
+            document.getElementById('voice-cost').textContent = '$' + estimate.elevenlabs_cost.toFixed(3);
+            document.getElementById('video-cost').textContent = '$' + estimate.synthesia_cost.toFixed(3);
+            document.getElementById('thumbnail-cost').textContent = '$' + estimate.dalle_cost.toFixed(3);
+            document.getElementById('total-cost').textContent = '$' + estimate.total_cost.toFixed(2);
+            document.getElementById('credits-required').textContent = estimate.credits_required.toFixed(2);
+
+            // Show warnings if any
+            const warningsDiv = document.getElementById('cost-warnings');
+            if (estimate.warnings && estimate.warnings.length > 0) {
+                warningsDiv.innerHTML = estimate.warnings.map(warning => 
+                    `<div class="bg-yellow-100 border-l-4 border-yellow-500 text-yellow-700 p-3 text-sm">
+                        <i class="fas fa-exclamation-triangle mr-2"></i>${warning}
+                    </div>`
+                ).join('');
+                warningsDiv.classList.remove('hidden');
+            } else {
+                warningsDiv.classList.add('hidden');
+            }
+
+            document.getElementById('costBreakdown').classList.remove('hidden');
+        }
+
+        // Create video from calculator
+        function createVideoFromCalculator() {
+            if (!currentCostEstimate) {
+                alert('Please calculate cost first');
+                return;
+            }
+
+            if (userData.balance < currentCostEstimate.credits_required) {
+                if (confirm('Insufficient credits. Would you like to purchase more credits?')) {
+                    showPurchaseModal();
+                }
+                return;
+            }
+
+            // Navigate to home with pre-filled form
+            const params = new URLSearchParams({
+                topic: document.getElementById('calc-topic').value,
+                duration: document.getElementById('calc-duration').value,
+                language: document.getElementById('calc-language').value,
+                max_words: document.getElementById('calc-words').value,
+                voice_style: document.getElementById('calc-voice').value
+            });
+            
+            window.location.href = '/?' + params.toString();
+        }
+
+        // Load transaction history
+        async function loadTransactionHistory() {
+            try {
+                const response = await fetch('/api/user/transactions?limit=20');
+                const transactions = await response.json();
+                
+                const tbody = document.getElementById('transactionHistory');
+                tbody.innerHTML = transactions.map(tx => `
+                    <tr class="border-t">
+                        <td class="px-4 py-3 text-sm text-gray-900">${new Date(tx.date).toLocaleDateString()}</td>
+                        <td class="px-4 py-3">
+                            <span class="px-2 py-1 text-xs font-medium rounded-full ${getTransactionTypeClass(tx.type)}">
+                                ${tx.type}
+                            </span>
+                        </td>
+                        <td class="px-4 py-3 text-sm text-gray-900">${tx.description}</td>
+                        <td class="px-4 py-3 text-sm text-right font-semibold ${tx.amount > 0 ? 'text-green-600' : 'text-red-600'}">
+                            ${tx.amount > 0 ? '+' : ''}${tx.amount.toFixed(2)}
+                        </td>
+                        <td class="px-4 py-3 text-sm text-right text-gray-900">${tx.balance_after?.toFixed(2) || '--'}</td>
+                    </tr>
+                `).join('');
+                
+            } catch (error) {
+                console.error('Failed to load transaction history:', error);
+            }
+        }
+
+        function getTransactionTypeClass(type) {
+            const classes = {
+                'purchase': 'bg-green-100 text-green-800',
+                'usage': 'bg-red-100 text-red-800',
+                'bonus': 'bg-blue-100 text-blue-800',
+                'refund': 'bg-yellow-100 text-yellow-800'
+            };
+            return classes[type] || 'bg-gray-100 text-gray-800';
+        }
+
+        // Load subscription plans
+        async function loadSubscriptionPlans() {
+            // Mock plans for now
+            const plans = [
+                {
+                    name: 'Free',
+                    price: 0,
+                    credits: 10,
+                    features: ['10 Welcome Credits', 'Basic Templates', 'Community Support'],
+                    current: false
+                },
+                {
+                    name: 'Pro',
+                    price: 29,
+                    credits: 50,
+                    features: ['50 Monthly Credits', 'Premium Templates', 'Priority Support', 'Analytics'],
+                    current: true
+                },
+                {
+                    name: 'Business',
+                    price: 99,
+                    credits: 200,
+                    features: ['200 Monthly Credits', 'All Templates', '24/7 Support', 'API Access'],
+                    current: false
+                },
+                {
+                    name: 'Enterprise',
+                    price: 299,
+                    credits: 1000,
+                    features: ['1000 Monthly Credits', 'White-label', 'Dedicated Support', 'Custom Features'],
+                    current: false
+                }
+            ];
+
+            const container = document.getElementById('subscriptionPlans');
+            container.innerHTML = plans.map(plan => `
+                <div class="plan-card ${plan.current ? 'current' : 'bg-white'} rounded-lg p-6 text-center border-2 border-gray-200">
+                    ${plan.current ? '<div class="absolute top-4 right-4"><span class="bg-yellow-400 text-black px-2 py-1 rounded text-xs font-bold">CURRENT</span></div>' : ''}
+                    <h4 class="text-xl font-bold mb-2">${plan.name}</h4>
+                    <div class="mb-4">
+                        <span class="text-3xl font-bold">$${plan.price}</span>
+                        ${plan.price > 0 ? '<span class="text-sm">/month</span>' : ''}
+                    </div>
+                    <div class="mb-4">
+                        <span class="text-lg font-semibold">${plan.credits} Credits</span>
+                        ${plan.price > 0 ? '<span class="text-sm block">Monthly</span>' : '<span class="text-sm block">One-time</span>'}
+                    </div>
+                    <ul class="text-sm space-y-2 mb-6">
+                        ${plan.features.map(feature => `<li><i class="fas fa-check text-green-500 mr-2"></i>${feature}</li>`).join('')}
+                    </ul>
+                    <button class="w-full py-2 px-4 rounded-lg font-semibold transition-colors ${
+                        plan.current 
+                            ? 'bg-gray-500 text-white cursor-not-allowed' 
+                            : 'bg-blue-600 text-white hover:bg-blue-700'
+                    }" ${plan.current ? 'disabled' : ''}>
+                        ${plan.current ? 'Current Plan' : 'Select Plan'}
+                    </button>
+                </div>
+            `).join('');
+        }
+
+        // Update charts
+        function updateCharts() {
+            // Usage trend chart (mock data)
+            const ctx1 = document.getElementById('usageChart').getContext('2d');
+            new Chart(ctx1, {
+                type: 'line',
+                data: {
+                    labels: Array.from({length: 30}, (_, i) => i + 1),
+                    datasets: [{
+                        label: 'Videos Created',
+                        data: Array.from({length: 30}, () => Math.floor(Math.random() * 5)),
+                        borderColor: 'rgb(59, 130, 246)',
+                        backgroundColor: 'rgba(59, 130, 246, 0.1)',
+                        tension: 0.4
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    plugins: {
+                        legend: {
+                            display: false
+                        }
+                    },
+                    scales: {
+                        y: {
+                            beginAtZero: true,
+                            ticks: {
+                                stepSize: 1
+                            }
+                        }
+                    }
+                }
+            });
+
+            // Cost breakdown chart
+            const ctx2 = document.getElementById('costChart').getContext('2d');
+            new Chart(ctx2, {
+                type: 'doughnut',
+                data: {
+                    labels: ['Script', 'Voice', 'Video', 'Thumbnail'],
+                    datasets: [{
+                        data: [5, 25, 60, 10],
+                        backgroundColor: [
+                            'rgb(59, 130, 246)',
+                            'rgb(16, 185, 129)',
+                            'rgb(139, 92, 246)',
+                            'rgb(245, 158, 11)'
+                        ]
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    plugins: {
+                        legend: {
+                            position: 'bottom'
+                        }
+                    }
+                }
+            });
+        }
+
+        // Modal functions
+        function showPurchaseModal() {
+            document.getElementById('purchaseModal').classList.remove('hidden');
+            document.getElementById('purchaseModal').classList.add('flex');
+        }
+
+        function closePurchaseModal() {
+            document.getElementById('purchaseModal').classList.add('hidden');
+            document.getElementById('purchaseModal').classList.remove('flex');
+        }
+
+        function refreshTransactions() {
+            loadTransactionHistory();
+            loadUserData();
+        }
+
+        // Purchase form handler
+        document.getElementById('purchaseForm').addEventListener('submit', async function(e) {
+            e.preventDefault();
+            
+            const amount = document.getElementById('creditAmount').value;
+            
+            try {
+                const response = await fetch('/api/purchase-credits', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                    },
+                    body: JSON.stringify({ amount: parseInt(amount) })
+                });
+
+                if (response.ok) {
+                    alert('Credits purchased successfully!');
+                    closePurchaseModal();
+                    loadUserData();
+                    loadTransactionHistory();
+                } else {
+                    alert('Purchase failed. Please try again.');
+                }
+            } catch (error) {
+                console.error('Purchase failed:', error);
+                alert('Purchase failed. Please try again.');
+            }
+        });
+    </script>
+</body>
+</html>

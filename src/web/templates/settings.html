@@ -1,0 +1,479 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Settings - Viral AI Video Automation</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        .gradient-bg {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        }
+        .glass-effect {
+            backdrop-filter: blur(10px);
+            background: rgba(255, 255, 255, 0.1);
+        }
+        .api-key-input {
+            transition: all 0.3s ease;
+        }
+        .api-key-input:focus {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 25px rgba(0, 0, 0, 0.1);
+        }
+        .status-indicator {
+            width: 12px;
+            height: 12px;
+            border-radius: 50%;
+            display: inline-block;
+            margin-left: 8px;
+        }
+        .status-valid { background-color: #10b981; }
+        .status-invalid { background-color: #ef4444; }
+        .status-testing { background-color: #f59e0b; animation: pulse 1s infinite; }
+        .section-card {
+            transition: all 0.3s ease;
+        }
+        .section-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.1);
+        }
+    </style>
+</head>
+<body class="bg-gray-50 min-h-screen">
+    <!-- Navigation -->
+    <nav class="gradient-bg text-white shadow-lg">
+        <div class="container mx-auto px-4 py-4">
+            <div class="flex justify-between items-center">
+                <div class="flex items-center space-x-4">
+                    <i class="fas fa-video text-2xl"></i>
+                    <h1 class="text-xl font-bold">Viral AI Video Automation</h1>
+                </div>
+                <div class="flex space-x-6">
+                    <a href="/" class="hover:text-gray-200 transition-colors">
+                        <i class="fas fa-home mr-2"></i>Home
+                    </a>
+                    <a href="/dashboard" class="hover:text-gray-200 transition-colors">
+                        <i class="fas fa-chart-line mr-2"></i>Dashboard
+                    </a>
+                    <a href="/settings" class="text-yellow-300 font-semibold">
+                        <i class="fas fa-cog mr-2"></i>Settings
+                    </a>
+                </div>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Main Content -->
+    <div class="container mx-auto px-4 py-8">
+        <!-- Header -->
+        <div class="text-center mb-8">
+            <h2 class="text-4xl font-bold text-gray-800 mb-4">
+                <i class="fas fa-cog text-purple-600"></i>
+                API Configuration
+            </h2>
+            <p class="text-gray-600 text-lg">
+                Configure your API keys to enable all features of the viral video automation system
+            </p>
+        </div>
+
+        <!-- Status Overview -->
+        <div class="bg-white rounded-lg shadow-lg p-6 mb-8">
+            <h3 class="text-2xl font-bold mb-4 text-gray-800">
+                <i class="fas fa-shield-alt text-green-600"></i>
+                System Status
+            </h3>
+            <div class="grid md:grid-cols-2 lg:grid-cols-3 gap-4">
+                <div class="flex items-center p-3 bg-gray-50 rounded-lg">
+                    <i class="fas fa-brain text-blue-600 text-xl mr-3"></i>
+                    <span class="font-medium">OpenAI (GPT)</span>
+                    <span id="openai-status" class="status-indicator status-invalid ml-auto"></span>
+                </div>
+                <div class="flex items-center p-3 bg-gray-50 rounded-lg">
+                    <i class="fas fa-microphone text-purple-600 text-xl mr-3"></i>
+                    <span class="font-medium">ElevenLabs</span>
+                    <span id="elevenlabs-status" class="status-indicator status-invalid ml-auto"></span>
+                </div>
+                <div class="flex items-center p-3 bg-gray-50 rounded-lg">
+                    <i class="fas fa-video text-red-600 text-xl mr-3"></i>
+                    <span class="font-medium">Synthesia</span>
+                    <span id="synthesia-status" class="status-indicator status-invalid ml-auto"></span>
+                </div>
+                <div class="flex items-center p-3 bg-gray-50 rounded-lg">
+                    <i class="fas fa-image text-green-600 text-xl mr-3"></i>
+                    <span class="font-medium">DALL-E</span>
+                    <span id="dalle-status" class="status-indicator status-invalid ml-auto"></span>
+                </div>
+                <div class="flex items-center p-3 bg-gray-50 rounded-lg">
+                    <i class="fab fa-youtube text-red-600 text-xl mr-3"></i>
+                    <span class="font-medium">YouTube API</span>
+                    <span id="youtube-status" class="status-indicator status-invalid ml-auto"></span>
+                </div>
+            </div>
+        </div>
+
+        <!-- Settings Form -->
+        <form id="settingsForm" class="space-y-8">
+            <!-- OpenAI Configuration -->
+            <div class="section-card bg-white rounded-lg shadow-lg p-6">
+                <div class="flex items-center mb-4">
+                    <i class="fas fa-brain text-blue-600 text-2xl mr-3"></i>
+                    <h3 class="text-2xl font-bold text-gray-800">OpenAI Configuration</h3>
+                </div>
+                <p class="text-gray-600 mb-4">Required for script generation, content enhancement, and DALL-E image generation</p>
+                <div class="space-y-4">
+                    <div>
+                        <label class="block text-sm font-medium text-gray-700 mb-2">API Key</label>
+                        <div class="relative">
+                            <input type="password" id="openai-key" name="openai_key" 
+                                class="api-key-input w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+                                placeholder="sk-..."
+                                data-service="openai">
+                            <button type="button" class="absolute right-3 top-3 text-gray-500 hover:text-gray-700" onclick="togglePasswordVisibility('openai-key')">
+                                <i class="fas fa-eye" id="openai-key-eye"></i>
+                            </button>
+                        </div>
+                        <div class="mt-2 flex items-center">
+                            <button type="button" class="test-btn bg-blue-600 text-white px-4 py-2 rounded-lg hover:bg-blue-700 transition-colors" data-service="openai">
+                                <i class="fas fa-vial mr-2"></i>Test Connection
+                            </button>
+                            <span id="openai-message" class="ml-3 text-sm"></span>
+                        </div>
+                        <p class="mt-2 text-sm text-gray-500">
+                            Get your API key from <a href="https://platform.openai.com/api-keys" target="_blank" class="text-blue-600 hover:underline">OpenAI Platform</a>
+                        </p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- ElevenLabs Configuration -->
+            <div class="section-card bg-white rounded-lg shadow-lg p-6">
+                <div class="flex items-center mb-4">
+                    <i class="fas fa-microphone text-purple-600 text-2xl mr-3"></i>
+                    <h3 class="text-2xl font-bold text-gray-800">ElevenLabs Configuration</h3>
+                </div>
+                <p class="text-gray-600 mb-4">Required for high-quality AI voice generation</p>
+                <div class="space-y-4">
+                    <div>
+                        <label class="block text-sm font-medium text-gray-700 mb-2">API Key</label>
+                        <div class="relative">
+                            <input type="password" id="elevenlabs-key" name="elevenlabs_key" 
+                                class="api-key-input w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-purple-500 focus:border-transparent"
+                                placeholder="Enter ElevenLabs API key"
+                                data-service="elevenlabs">
+                            <button type="button" class="absolute right-3 top-3 text-gray-500 hover:text-gray-700" onclick="togglePasswordVisibility('elevenlabs-key')">
+                                <i class="fas fa-eye" id="elevenlabs-key-eye"></i>
+                            </button>
+                        </div>
+                        <div class="mt-2 flex items-center">
+                            <button type="button" class="test-btn bg-purple-600 text-white px-4 py-2 rounded-lg hover:bg-purple-700 transition-colors" data-service="elevenlabs">
+                                <i class="fas fa-vial mr-2"></i>Test Connection
+                            </button>
+                            <span id="elevenlabs-message" class="ml-3 text-sm"></span>
+                        </div>
+                        <p class="mt-2 text-sm text-gray-500">
+                            Get your API key from <a href="https://elevenlabs.io/app/speech-synthesis/api-keys" target="_blank" class="text-purple-600 hover:underline">ElevenLabs Dashboard</a>
+                        </p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Synthesia Configuration -->
+            <div class="section-card bg-white rounded-lg shadow-lg p-6">
+                <div class="flex items-center mb-4">
+                    <i class="fas fa-video text-red-600 text-2xl mr-3"></i>
+                    <h3 class="text-2xl font-bold text-gray-800">Synthesia Configuration</h3>
+                </div>
+                <p class="text-gray-600 mb-4">Required for AI avatar video generation</p>
+                <div class="space-y-4">
+                    <div>
+                        <label class="block text-sm font-medium text-gray-700 mb-2">API Key</label>
+                        <div class="relative">
+                            <input type="password" id="synthesia-key" name="synthesia_key" 
+                                class="api-key-input w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-red-500 focus:border-transparent"
+                                placeholder="Enter Synthesia API key"
+                                data-service="synthesia">
+                            <button type="button" class="absolute right-3 top-3 text-gray-500 hover:text-gray-700" onclick="togglePasswordVisibility('synthesia-key')">
+                                <i class="fas fa-eye" id="synthesia-key-eye"></i>
+                            </button>
+                        </div>
+                        <div class="mt-2 flex items-center">
+                            <button type="button" class="test-btn bg-red-600 text-white px-4 py-2 rounded-lg hover:bg-red-700 transition-colors" data-service="synthesia">
+                                <i class="fas fa-vial mr-2"></i>Test Connection
+                            </button>
+                            <span id="synthesia-message" class="ml-3 text-sm"></span>
+                        </div>
+                        <p class="mt-2 text-sm text-gray-500">
+                            Get your API key from <a href="https://app.synthesia.io/account/api-keys" target="_blank" class="text-red-600 hover:underline">Synthesia Dashboard</a>
+                        </p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- YouTube Configuration -->
+            <div class="section-card bg-white rounded-lg shadow-lg p-6">
+                <div class="flex items-center mb-4">
+                    <i class="fab fa-youtube text-red-600 text-2xl mr-3"></i>
+                    <h3 class="text-2xl font-bold text-gray-800">YouTube API Configuration</h3>
+                </div>
+                <p class="text-gray-600 mb-4">Required for automatic video uploading to YouTube</p>
+                <div class="space-y-4">
+                    <div class="grid md:grid-cols-2 gap-4">
+                        <div>
+                            <label class="block text-sm font-medium text-gray-700 mb-2">Client ID</label>
+                            <div class="relative">
+                                <input type="password" id="youtube-client-id" name="youtube_client_id" 
+                                    class="api-key-input w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-red-500 focus:border-transparent"
+                                    placeholder="Enter YouTube Client ID"
+                                    data-service="youtube">
+                                <button type="button" class="absolute right-3 top-3 text-gray-500 hover:text-gray-700" onclick="togglePasswordVisibility('youtube-client-id')">
+                                    <i class="fas fa-eye" id="youtube-client-id-eye"></i>
+                                </button>
+                            </div>
+                        </div>
+                        <div>
+                            <label class="block text-sm font-medium text-gray-700 mb-2">Client Secret</label>
+                            <div class="relative">
+                                <input type="password" id="youtube-client-secret" name="youtube_client_secret" 
+                                    class="api-key-input w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-red-500 focus:border-transparent"
+                                    placeholder="Enter YouTube Client Secret"
+                                    data-service="youtube">
+                                <button type="button" class="absolute right-3 top-3 text-gray-500 hover:text-gray-700" onclick="togglePasswordVisibility('youtube-client-secret')">
+                                    <i class="fas fa-eye" id="youtube-client-secret-eye"></i>
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="mt-2 flex items-center">
+                        <button type="button" class="test-btn bg-red-600 text-white px-4 py-2 rounded-lg hover:bg-red-700 transition-colors" data-service="youtube">
+                            <i class="fas fa-vial mr-2"></i>Test Connection
+                        </button>
+                        <span id="youtube-message" class="ml-3 text-sm"></span>
+                    </div>
+                    <p class="mt-2 text-sm text-gray-500">
+                        Create OAuth credentials at <a href="https://console.cloud.google.com/apis/credentials" target="_blank" class="text-red-600 hover:underline">Google Cloud Console</a>
+                    </p>
+                </div>
+            </div>
+
+            <!-- Action Buttons -->
+            <div class="flex justify-between items-center bg-white rounded-lg shadow-lg p-6">
+                <div class="flex items-center">
+                    <i class="fas fa-save text-green-600 text-xl mr-3"></i>
+                    <span class="text-gray-700">Save your configuration to start creating viral videos</span>
+                </div>
+                <div class="flex space-x-4">
+                    <button type="button" id="resetBtn" class="bg-gray-500 text-white px-6 py-3 rounded-lg hover:bg-gray-600 transition-colors">
+                        <i class="fas fa-undo mr-2"></i>Reset
+                    </button>
+                    <button type="submit" id="saveBtn" class="bg-green-600 text-white px-6 py-3 rounded-lg hover:bg-green-700 transition-colors">
+                        <i class="fas fa-save mr-2"></i>Save Configuration
+                    </button>
+                </div>
+            </div>
+        </form>
+    </div>
+
+    <!-- Success Modal -->
+    <div id="successModal" class="fixed inset-0 bg-black bg-opacity-50 hidden items-center justify-center z-50">
+        <div class="bg-white rounded-lg p-8 max-w-md mx-4">
+            <div class="text-center">
+                <i class="fas fa-check-circle text-green-600 text-4xl mb-4"></i>
+                <h3 class="text-2xl font-bold text-gray-800 mb-2">Configuration Saved!</h3>
+                <p class="text-gray-600 mb-6">Your API keys have been securely saved. You can now create viral videos.</p>
+                <button onclick="closeModal()" class="bg-green-600 text-white px-6 py-2 rounded-lg hover:bg-green-700 transition-colors">
+                    <i class="fas fa-arrow-right mr-2"></i>Start Creating Videos
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- JavaScript -->
+    <script>
+        // Toggle password visibility
+        function togglePasswordVisibility(inputId) {
+            const input = document.getElementById(inputId);
+            const eye = document.getElementById(inputId + '-eye');
+            
+            if (input.type === 'password') {
+                input.type = 'text';
+                eye.classList.remove('fa-eye');
+                eye.classList.add('fa-eye-slash');
+            } else {
+                input.type = 'password';
+                eye.classList.remove('fa-eye-slash');
+                eye.classList.add('fa-eye');
+            }
+        }
+
+        // Test API connection
+        async function testApiConnection(service) {
+            const statusElement = document.getElementById(service + '-status');
+            const messageElement = document.getElementById(service + '-message');
+            
+            // Set testing status
+            statusElement.className = 'status-indicator status-testing ml-auto';
+            messageElement.textContent = 'Testing connection...';
+            messageElement.className = 'ml-3 text-sm text-yellow-600';
+            
+            try {
+                let apiKey = '';
+                if (service === 'youtube') {
+                    const clientId = document.getElementById('youtube-client-id').value;
+                    const clientSecret = document.getElementById('youtube-client-secret').value;
+                    apiKey = JSON.stringify({ client_id: clientId, client_secret: clientSecret });
+                } else {
+                    apiKey = document.getElementById(service + '-key').value;
+                }
+                
+                const response = await fetch('/api/test-api-key', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                    },
+                    body: JSON.stringify({
+                        service: service,
+                        api_key: apiKey
+                    })
+                });
+                
+                const result = await response.json();
+                
+                if (result.valid) {
+                    statusElement.className = 'status-indicator status-valid ml-auto';
+                    messageElement.textContent = '✓ Connection successful';
+                    messageElement.className = 'ml-3 text-sm text-green-600';
+                } else {
+                    statusElement.className = 'status-indicator status-invalid ml-auto';
+                    messageElement.textContent = '✗ ' + (result.error || 'Invalid API key');
+                    messageElement.className = 'ml-3 text-sm text-red-600';
+                }
+            } catch (error) {
+                statusElement.className = 'status-indicator status-invalid ml-auto';
+                messageElement.textContent = '✗ Connection failed';
+                messageElement.className = 'ml-3 text-sm text-red-600';
+            }
+        }
+
+        // Event listeners for test buttons
+        document.querySelectorAll('.test-btn').forEach(btn => {
+            btn.addEventListener('click', (e) => {
+                e.preventDefault();
+                const service = btn.getAttribute('data-service');
+                testApiConnection(service);
+            });
+        });
+
+        // Load existing configuration
+        async function loadConfiguration() {
+            try {
+                const response = await fetch('/api/settings');
+                const config = await response.json();
+                
+                if (config.api_keys) {
+                    document.getElementById('openai-key').value = config.api_keys.openai || '';
+                    document.getElementById('elevenlabs-key').value = config.api_keys.elevenlabs || '';
+                    document.getElementById('synthesia-key').value = config.api_keys.synthesia || '';
+                    
+                    if (config.api_keys.youtube) {
+                        document.getElementById('youtube-client-id').value = config.api_keys.youtube.client_id || '';
+                        document.getElementById('youtube-client-secret').value = config.api_keys.youtube.client_secret || '';
+                    }
+                }
+                
+                // Update status indicators for existing keys
+                updateStatusIndicators();
+            } catch (error) {
+                console.log('No existing configuration found');
+            }
+        }
+
+        // Update status indicators
+        function updateStatusIndicators() {
+            const services = ['openai', 'elevenlabs', 'synthesia'];
+            services.forEach(service => {
+                const input = document.getElementById(service + '-key');
+                const status = document.getElementById(service + '-status');
+                if (input.value.trim()) {
+                    status.className = 'status-indicator status-valid ml-auto';
+                }
+            });
+
+            // Check YouTube
+            const clientId = document.getElementById('youtube-client-id').value;
+            const clientSecret = document.getElementById('youtube-client-secret').value;
+            const youtubeStatus = document.getElementById('youtube-status');
+            if (clientId.trim() && clientSecret.trim()) {
+                youtubeStatus.className = 'status-indicator status-valid ml-auto';
+            }
+        }
+
+        // Save configuration
+        document.getElementById('settingsForm').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            
+            const saveBtn = document.getElementById('saveBtn');
+            saveBtn.innerHTML = '<i class="fas fa-spinner fa-spin mr-2"></i>Saving...';
+            saveBtn.disabled = true;
+            
+            const formData = {
+                api_keys: {
+                    openai: document.getElementById('openai-key').value,
+                    elevenlabs: document.getElementById('elevenlabs-key').value,
+                    synthesia: document.getElementById('synthesia-key').value,
+                    youtube: {
+                        client_id: document.getElementById('youtube-client-id').value,
+                        client_secret: document.getElementById('youtube-client-secret').value
+                    }
+                }
+            };
+            
+            try {
+                const response = await fetch('/api/settings', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                    },
+                    body: JSON.stringify(formData)
+                });
+                
+                if (response.ok) {
+                    document.getElementById('successModal').classList.remove('hidden');
+                    document.getElementById('successModal').classList.add('flex');
+                    updateStatusIndicators();
+                } else {
+                    throw new Error('Failed to save configuration');
+                }
+            } catch (error) {
+                alert('Failed to save configuration: ' + error.message);
+            } finally {
+                saveBtn.innerHTML = '<i class="fas fa-save mr-2"></i>Save Configuration';
+                saveBtn.disabled = false;
+            }
+        });
+
+        // Reset form
+        document.getElementById('resetBtn').addEventListener('click', () => {
+            if (confirm('Are you sure you want to reset all settings?')) {
+                document.getElementById('settingsForm').reset();
+                document.querySelectorAll('.status-indicator').forEach(indicator => {
+                    indicator.className = 'status-indicator status-invalid ml-auto';
+                });
+                document.querySelectorAll('[id$="-message"]').forEach(message => {
+                    message.textContent = '';
+                });
+            }
+        });
+
+        // Close modal
+        function closeModal() {
+            document.getElementById('successModal').classList.add('hidden');
+            document.getElementById('successModal').classList.remove('flex');
+            window.location.href = '/';
+        }
+
+        // Load configuration on page load
+        document.addEventListener('DOMContentLoaded', loadConfiguration);
+    </script>
+</body>
+</html>

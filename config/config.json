@@ -1,0 +1,49 @@
+{
+  "api_keys": {
+    "openai": "PUT-YOUR-OPENAI-API-KEY-HERE",
+    "elevenlabs": "your-elevenlabs-api-key-here",
+    "synthesia": "your-synthesia-api-key-here",
+    "youtube": {
+      "client_id": "your-youtube-client-id-here",
+      "client_secret": "your-youtube-client-secret-here"
+    }
+  },
+  "settings": {
+    "output_directory": "output",
+    "max_concurrent_requests": 3,
+    "video_quality": "1080p",
+    "default_language": "en"
+  },
+  "templates": {
+    "business_tips": {
+      "title": "Business Success Tips",
+      "description": "Share actionable business advice and success strategies",
+      "hashtags": ["#BusinessTips", "#Entrepreneur", "#Success", "#BusinessAdvice"],
+      "viral_hooks": [
+        "This business mistake costs millions...",
+        "The secret successful entrepreneurs don't want you to know...",
+        "I wish I knew this before starting my business..."
+      ]
+    },
+    "life_hacks": {
+      "title": "Life Hacks That Actually Work",
+      "description": "Amazing life hacks that will change your daily routine",
+      "hashtags": ["#LifeHacks", "#Productivity", "#Tips", "#DIY"],
+      "viral_hooks": [
+        "This hack will save you hours every day...",
+        "I can't believe this actually works...",
+        "Why didn't anyone tell me this sooner..."
+      ]
+    },
+    "tech_reviews": {
+      "title": "Honest Tech Reviews",
+      "description": "No-BS reviews of the latest tech products",
+      "hashtags": ["#TechReview", "#Technology", "#Gadgets", "#Review"],
+      "viral_hooks": [
+        "This product changed everything...",
+        "Don't buy this until you watch this...",
+        "The truth about [product name]..."
+      ]
+    }
+  }
+}

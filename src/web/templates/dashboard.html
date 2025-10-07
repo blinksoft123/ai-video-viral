@@ -1,0 +1,387 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>📊 Dashboard - Viral AI Video Automation</title>
+    <link href="https://cdn.jsdelivr.net/npm/tailwindcss@2.2.19/dist/tailwind.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    <style>
+        .gradient-bg { background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); }
+        .card-shadow { box-shadow: 0 10px 25px rgba(0,0,0,0.1); }
+    </style>
+</head>
+<body class="bg-gray-50">
+    <!-- Header -->
+    <header class="gradient-bg text-white py-6">
+        <div class="container mx-auto px-4">
+            <div class="flex items-center justify-between">
+                <div class="flex items-center">
+                    <i class="fas fa-tachometer-alt text-3xl mr-3"></i>
+                    <h1 class="text-3xl font-bold">Project Dashboard</h1>
+                </div>
+                <nav class="hidden md:flex space-x-6">
+                    <a href="/" class="hover:text-yellow-300 transition">
+                        <i class="fas fa-home mr-2"></i>Home
+                    </a>
+                    <a href="/dashboard" class="text-yellow-300 font-semibold">
+                        <i class="fas fa-tachometer-alt mr-2"></i>Dashboard
+                    </a>
+                    <a href="/billing" class="hover:text-yellow-300 transition">
+                        <i class="fas fa-credit-card mr-2"></i>Billing
+                    </a>
+                    <a href="/settings" class="hover:text-yellow-300 transition">
+                        <i class="fas fa-cog mr-2"></i>Settings
+                    </a>
+                </nav>
+            </div>
+        </div>
+    </header>
+
+    <!-- Stats Overview -->
+    <section class="py-8">
+        <div class="container mx-auto px-4">
+            <div class="grid md:grid-cols-4 gap-6" id="statsGrid">
+                <!-- Stats will be loaded here -->
+            </div>
+        </div>
+    </section>
+
+    <!-- Projects Section -->
+    <section class="py-8">
+        <div class="container mx-auto px-4">
+            <div class="bg-white rounded-2xl card-shadow p-8">
+                <div class="flex items-center justify-between mb-6">
+                    <h2 class="text-2xl font-bold text-gray-800">
+                        <i class="fas fa-video mr-3 text-purple-600"></i>Your Viral Videos
+                    </h2>
+                    <div class="flex space-x-4">
+                        <button 
+                            onclick="refreshProjects()"
+                            class="bg-blue-600 text-white px-4 py-2 rounded-lg hover:bg-blue-700 transition"
+                        >
+                            <i class="fas fa-sync-alt mr-2"></i>Refresh
+                        </button>
+                        <a 
+                            href="/"
+                            class="bg-purple-600 text-white px-4 py-2 rounded-lg hover:bg-purple-700 transition"
+                        >
+                            <i class="fas fa-plus mr-2"></i>Create New
+                        </a>
+                    </div>
+                </div>
+
+                <!-- Projects List -->
+                <div id="projectsList">
+                    <!-- Projects will be loaded here -->
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Project Details Modal -->
+    <div id="detailsModal" class="fixed inset-0 bg-black bg-opacity-50 hidden items-center justify-center z-50">
+        <div class="bg-white rounded-2xl p-8 max-w-4xl w-full mx-4 max-h-96 overflow-y-auto">
+            <div class="flex items-center justify-between mb-6">
+                <h3 class="text-2xl font-bold text-gray-800">Project Details</h3>
+                <button onclick="closeDetailsModal()" class="text-gray-400 hover:text-gray-600">
+                    <i class="fas fa-times text-2xl"></i>
+                </button>
+            </div>
+            
+            <div id="detailsContent">
+                <!-- Details will be loaded here -->
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Global variables
+        let allProjects = [];
+
+        // Load projects and stats on page load
+        document.addEventListener('DOMContentLoaded', function() {
+            loadProjects();
+            loadStats();
+        });
+
+        // Load statistics
+        async function loadStats() {
+            try {
+                const response = await fetch('/api/projects');
+                const data = await response.json();
+                
+                const projects = data.projects;
+                const totalProjects = projects.length;
+                const successfulProjects = projects.filter(p => p.status === 'success').length;
+                const runningProjects = projects.filter(p => p.status === 'running').length;
+                const failedProjects = projects.filter(p => p.status === 'failed').length;
+
+                const statsHtml = `
+                    <div class="bg-white rounded-xl p-6 card-shadow">
+                        <div class="flex items-center">
+                            <div class="bg-purple-100 p-3 rounded-full">
+                                <i class="fas fa-video text-purple-600 text-2xl"></i>
+                            </div>
+                            <div class="ml-4">
+                                <p class="text-2xl font-bold text-gray-800">${totalProjects}</p>
+                                <p class="text-gray-600">Total Projects</p>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="bg-white rounded-xl p-6 card-shadow">
+                        <div class="flex items-center">
+                            <div class="bg-green-100 p-3 rounded-full">
+                                <i class="fas fa-check-circle text-green-600 text-2xl"></i>
+                            </div>
+                            <div class="ml-4">
+                                <p class="text-2xl font-bold text-gray-800">${successfulProjects}</p>
+                                <p class="text-gray-600">Completed</p>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="bg-white rounded-xl p-6 card-shadow">
+                        <div class="flex items-center">
+                            <div class="bg-blue-100 p-3 rounded-full">
+                                <i class="fas fa-spinner text-blue-600 text-2xl"></i>
+                            </div>
+                            <div class="ml-4">
+                                <p class="text-2xl font-bold text-gray-800">${runningProjects}</p>
+                                <p class="text-gray-600">In Progress</p>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="bg-white rounded-xl p-6 card-shadow">
+                        <div class="flex items-center">
+                            <div class="bg-red-100 p-3 rounded-full">
+                                <i class="fas fa-exclamation-triangle text-red-600 text-2xl"></i>
+                            </div>
+                            <div class="ml-4">
+                                <p class="text-2xl font-bold text-gray-800">${failedProjects}</p>
+                                <p class="text-gray-600">Failed</p>
+                            </div>
+                        </div>
+                    </div>
+                `;
+
+                document.getElementById('statsGrid').innerHTML = statsHtml;
+
+            } catch (error) {
+                console.error('Failed to load stats:', error);
+            }
+        }
+
+        // Load projects
+        async function loadProjects() {
+            try {
+                const response = await fetch('/api/projects');
+                const data = await response.json();
+                
+                allProjects = data.projects;
+                renderProjects(allProjects);
+
+            } catch (error) {
+                console.error('Failed to load projects:', error);
+                document.getElementById('projectsList').innerHTML = `
+                    <div class="text-center py-8">
+                        <i class="fas fa-exclamation-triangle text-red-500 text-4xl mb-4"></i>
+                        <p class="text-gray-600">Failed to load projects</p>
+                    </div>
+                `;
+            }
+        }
+
+        // Render projects
+        function renderProjects(projects) {
+            if (projects.length === 0) {
+                document.getElementById('projectsList').innerHTML = `
+                    <div class="text-center py-12">
+                        <i class="fas fa-video text-gray-300 text-6xl mb-4"></i>
+                        <h3 class="text-xl font-semibold text-gray-600 mb-2">No Projects Yet</h3>
+                        <p class="text-gray-500 mb-6">Create your first viral video to get started</p>
+                        <a href="/" class="bg-purple-600 text-white px-6 py-3 rounded-lg hover:bg-purple-700 transition">
+                            <i class="fas fa-plus mr-2"></i>Create First Video
+                        </a>
+                    </div>
+                `;
+                return;
+            }
+
+            const projectsHtml = projects.map(project => {
+                const statusColor = getStatusColor(project.status);
+                const statusIcon = getStatusIcon(project.status);
+                const progressWidth = project.progress || 0;
+
+                return `
+                    <div class="border rounded-xl p-6 hover:shadow-lg transition cursor-pointer" onclick="showProjectDetails('${project.project_id}')">
+                        <div class="flex items-start justify-between mb-4">
+                            <div class="flex-1">
+                                <h3 class="font-semibold text-lg text-gray-800 mb-2">${project.topic}</h3>
+                                <div class="flex items-center space-x-4 text-sm text-gray-500">
+                                    <span><i class="fas fa-calendar mr-1"></i>${new Date(project.created_at).toLocaleDateString()}</span>
+                                    <span class="flex items-center ${statusColor}">
+                                        <i class="${statusIcon} mr-1"></i>${project.status}
+                                    </span>
+                                </div>
+                            </div>
+                            <div class="flex space-x-2">
+                                ${project.youtube_url ? `<a href="${project.youtube_url}" target="_blank" class="text-red-600 hover:text-red-800"><i class="fab fa-youtube text-xl"></i></a>` : ''}
+                                <button onclick="event.stopPropagation(); deleteProject('${project.project_id}')" class="text-gray-400 hover:text-red-600">
+                                    <i class="fas fa-trash"></i>
+                                </button>
+                            </div>
+                        </div>
+                        
+                        <!-- Progress Bar -->
+                        <div class="w-full bg-gray-200 rounded-full h-2 mb-3">
+                            <div class="bg-gradient-to-r from-purple-600 to-blue-600 h-2 rounded-full transition-all duration-300" style="width: ${progressWidth}%"></div>
+                        </div>
+                        <p class="text-xs text-gray-500">${Math.round(progressWidth)}% Complete</p>
+                    </div>
+                `;
+            }).join('');
+
+            document.getElementById('projectsList').innerHTML = `
+                <div class="grid gap-4">
+                    ${projectsHtml}
+                </div>
+            `;
+        }
+
+        // Get status color
+        function getStatusColor(status) {
+            switch (status) {
+                case 'success': return 'text-green-600';
+                case 'running': return 'text-blue-600';
+                case 'failed': return 'text-red-600';
+                default: return 'text-gray-600';
+            }
+        }
+
+        // Get status icon
+        function getStatusIcon(status) {
+            switch (status) {
+                case 'success': return 'fas fa-check-circle';
+                case 'running': return 'fas fa-spinner fa-spin';
+                case 'failed': return 'fas fa-exclamation-triangle';
+                default: return 'fas fa-clock';
+            }
+        }
+
+        // Show project details
+        async function showProjectDetails(projectId) {
+            try {
+                const response = await fetch(`/api/project/${projectId}/details`);
+                const details = await response.json();
+                
+                const detailsHtml = `
+                    <div class="space-y-6">
+                        <!-- Basic Info -->
+                        <div class="grid md:grid-cols-2 gap-6">
+                            <div>
+                                <h4 class="font-semibold text-gray-800 mb-2">Project Configuration</h4>
+                                <div class="space-y-2 text-sm">
+                                    <p><span class="font-medium">Topic:</span> ${details.config.topic}</p>
+                                    <p><span class="font-medium">Audience:</span> ${details.config.audience}</p>
+                                    <p><span class="font-medium">Language:</span> ${details.config.language}</p>
+                                    <p><span class="font-medium">Format:</span> ${details.config.video_format}</p>
+                                    <p><span class="font-medium">Duration:</span> ${details.config.duration_target}</p>
+                                </div>
+                            </div>
+                            
+                            <div>
+                                <h4 class="font-semibold text-gray-800 mb-2">Generated Content</h4>
+                                <div class="space-y-2 text-sm">
+                                    <p><span class="font-medium">Title:</span> ${details.generated_content.title || 'Not yet generated'}</p>
+                                    <p><span class="font-medium">Tags:</span> ${details.generated_content.tags?.length || 0} tags</p>
+                                    <p><span class="font-medium">Description:</span> ${details.generated_content.description ? 'Generated' : 'Not yet generated'}</p>
+                                    ${details.generated_content.youtube_url ? `<p><span class="font-medium">YouTube:</span> <a href="${details.generated_content.youtube_url}" target="_blank" class="text-blue-600 hover:underline">View Video</a></p>` : ''}
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <!-- Workflow Steps -->
+                        <div>
+                            <h4 class="font-semibold text-gray-800 mb-4">Workflow Progress</h4>
+                            <div class="space-y-3">
+                                ${details.workflow_steps.map(step => `
+                                    <div class="flex items-center justify-between p-3 bg-gray-50 rounded-lg">
+                                        <div class="flex items-center">
+                                            <i class="${getStatusIcon(step.status)} mr-3 ${getStatusColor(step.status)}"></i>
+                                            <span class="font-medium">${step.step.replace(/_/g, ' ')}</span>
+                                        </div>
+                                        <div class="text-sm text-gray-500">
+                                            ${step.execution_time ? `${step.execution_time.toFixed(1)}s` : ''}
+                                            ${step.error ? `<span class="text-red-600 ml-2">${step.error}</span>` : ''}
+                                        </div>
+                                    </div>
+                                `).join('')}
+                            </div>
+                        </div>
+                        
+                        <!-- Download Links -->
+                        ${details.generated_content.video_file || details.generated_content.thumbnail_file ? `
+                            <div>
+                                <h4 class="font-semibold text-gray-800 mb-4">Download Files</h4>
+                                <div class="flex space-x-4">
+                                    ${details.generated_content.video_file ? `<a href="/api/download/${details.project_id}/video" class="bg-blue-600 text-white px-4 py-2 rounded-lg hover:bg-blue-700 transition"><i class="fas fa-download mr-2"></i>Video</a>` : ''}
+                                    ${details.generated_content.thumbnail_file ? `<a href="/api/download/${details.project_id}/thumbnail" class="bg-purple-600 text-white px-4 py-2 rounded-lg hover:bg-purple-700 transition"><i class="fas fa-download mr-2"></i>Thumbnail</a>` : ''}
+                                    ${details.generated_content.voice_file ? `<a href="/api/download/${details.project_id}/voice" class="bg-green-600 text-white px-4 py-2 rounded-lg hover:bg-green-700 transition"><i class="fas fa-download mr-2"></i>Voice</a>` : ''}
+                                </div>
+                            </div>
+                        ` : ''}
+                    </div>
+                `;
+                
+                document.getElementById('detailsContent').innerHTML = detailsHtml;
+                document.getElementById('detailsModal').classList.remove('hidden');
+                document.getElementById('detailsModal').classList.add('flex');
+                
+            } catch (error) {
+                console.error('Failed to load project details:', error);
+                alert('Failed to load project details');
+            }
+        }
+
+        // Close details modal
+        function closeDetailsModal() {
+            document.getElementById('detailsModal').classList.add('hidden');
+            document.getElementById('detailsModal').classList.remove('flex');
+        }
+
+        // Delete project
+        async function deleteProject(projectId) {
+            if (!confirm('Are you sure you want to delete this project?')) {
+                return;
+            }
+
+            try {
+                const response = await fetch(`/api/project/${projectId}`, {
+                    method: 'DELETE'
+                });
+
+                if (response.ok) {
+                    await refreshProjects();
+                } else {
+                    alert('Failed to delete project');
+                }
+            } catch (error) {
+                console.error('Failed to delete project:', error);
+                alert('Failed to delete project');
+            }
+        }
+
+        // Refresh projects
+        async function refreshProjects() {
+            await loadProjects();
+            await loadStats();
+        }
+
+        // Auto-refresh every 30 seconds
+        setInterval(refreshProjects, 30000);
+    </script>
+</body>
+</html>

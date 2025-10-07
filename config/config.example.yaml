@@ -1,0 +1,172 @@
+# Viral AI Video Automation - Configuration Template
+# Copy this file to config.yaml and fill in your API keys
+
+# AI Services Configuration
+ai_services:
+  
+  # Script Generation (Primary: Claude, Fallback: GPT-4)
+  openai:
+    api_key: "your-openai-api-key-here"
+    model: "gpt-4"
+    max_tokens: 2000
+    temperature: 0.7
+    
+  anthropic:
+    api_key: "your-claude-api-key-here"
+    model: "claude-3-sonnet-20240229"
+    max_tokens: 4000
+    
+  # Voice Generation
+  elevenlabs:
+    api_key: "your-elevenlabs-api-key-here"
+    default_voice: "Rachel"  # or any ElevenLabs voice ID
+    model: "eleven_multilingual_v2"
+    
+  # Video Generation
+  synthesia:
+    api_key: "your-synthesia-api-key-here"
+    default_avatar: "anna_costume1_cameraA"
+    
+  runway:
+    api_key: "your-runway-api-key-here"
+    
+  # Thumbnail Generation
+  dalle:
+    api_key: "your-openai-api-key-here"  # Same as OpenAI
+    model: "dall-e-3"
+    size: "1792x1024"  # YouTube thumbnail size
+    quality: "hd"
+
+# YouTube Integration
+youtube:
+  # OAuth credentials (from Google Cloud Console)
+  client_id: "your-google-client-id"
+  client_secret: "your-google-client-secret"
+  
+  # Default upload settings
+  default_settings:
+    privacy_status: "public"  # public, private, unlisted
+    category_id: "22"  # People & Blogs
+    default_language: "fr"
+    default_audio_language: "fr"
+
+# Stock Media APIs
+media_apis:
+  pexels:
+    api_key: "your-pexels-api-key-here"
+    
+  unsplash:
+    api_key: "your-unsplash-api-key-here"
+    
+  # Optional: Shutterstock for premium content
+  shutterstock:
+    api_key: "your-shutterstock-api-key-here"
+    secret_key: "your-shutterstock-secret-here"
+
+# Database Configuration
+database:
+  # For development: SQLite
+  url: "sqlite:///viral_videos.db"
+  
+  # For production: PostgreSQL
+  # url: "postgresql://user:password@localhost/viral_videos"
+
+# Task Queue (Redis)
+redis:
+  host: "localhost"
+  port: 6379
+  db: 0
+  password: null
+
+# File Storage
+storage:
+  # Local storage paths
+  base_path: "./storage"
+  
+  # Generated content folders
+  scripts_folder: "scripts"
+  voice_folder: "voice"
+  videos_folder: "videos" 
+  thumbnails_folder: "thumbnails"
+  temp_folder: "temp"
+  
+  # Cloud storage (optional)
+  # aws_s3:
+  #   bucket_name: "your-bucket"
+  #   region: "us-east-1"
+  #   access_key: "your-access-key"
+  #   secret_key: "your-secret-key"
+
+# Workflow Settings
+workflow:
+  # Retry settings
+  max_retries: 3
+  retry_delay: 5  # seconds
+  
+  # Quality thresholds
+  min_script_words: 100
+  max_script_words: 1000
+  min_voice_duration: 30  # seconds
+  max_voice_duration: 600  # 10 minutes
+  
+  # Rate limiting
+  requests_per_minute:
+    openai: 60
+    elevenlabs: 120
+    synthesia: 10
+
+# SEO Optimization
+seo:
+  # Trending topics integration
+  google_trends:
+    enabled: true
+    region: "FR"  # Country code
+    
+  # YouTube SEO
+  youtube_seo:
+    target_keyword_density: 2.5  # percentage
+    max_title_length: 60
+    max_description_length: 5000
+    max_tags: 15
+
+# Content Moderation
+moderation:
+  enabled: true
+  
+  # Content filters
+  filters:
+    - profanity
+    - violence
+    - adult_content
+    - copyright_risk
+  
+  # Auto-review thresholds
+  auto_approve_score: 0.8
+  auto_reject_score: 0.3
+
+# Analytics & Monitoring
+monitoring:
+  # Error tracking
+  sentry:
+    dsn: "your-sentry-dsn-here"
+    
+  # Performance metrics
+  prometheus:
+    enabled: false
+    port: 9090
+    
+  # Logging
+  log_level: "INFO"
+  log_format: "structured"
+
+# Development Settings
+development:
+  debug: false
+  mock_ai_services: false  # Use mock responses for testing
+  skip_youtube_upload: false  # Test without actual uploads
+  
+# Production Settings  
+production:
+  workers: 4
+  max_concurrent_videos: 10
+  health_check_interval: 60  # seconds
