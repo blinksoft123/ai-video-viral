@@ -37,7 +37,7 @@ if __name__ == "__main__":
     except ImportError as e:
         print("Missing dependencies. Please install them:")
         print("pip install -r requirements.txt")
-        print(f"\nError: {e}")
+        print("\nError: {}".format(e))
         sys.exit(1)
         
     except KeyboardInterrupt:

@@ -50,6 +50,13 @@ class VideoConfig:
     video_format: str = "16:9"  # or "9:16" for Shorts
     voice_style: str = "conversational"
     thumbnail_style: str = "eye-catching"
+    
+    # SEO Configuration
+    seo_enabled: bool = True
+    target_keywords: List[str] = field(default_factory=list)
+    viral_optimization: bool = True
+    hashtags_count: int = 5
+    competition_analysis: bool = True
 
 
 @dataclass
@@ -343,6 +350,16 @@ class ViralVideoWorkflowEngine:
         start_time = time.time()
         
         try:
+            # Skip SEO optimization if disabled
+            if not project.config.seo_enabled:
+                logger.info("⏭️ SEO optimization disabled, skipping...")
+                return WorkflowResult(
+                    step=WorkflowStep.SEO_OPTIMIZATION,
+                    status=WorkflowStatus.SUCCESS,
+                    data={'message': 'SEO optimization skipped (disabled)'},
+                    execution_time=time.time() - start_time
+                )
+            
             if not self.seo_optimizer:
                 from ..enhancers.seo_ai import SEOAI
                 self.seo_optimizer = SEOAI()
@@ -353,13 +370,20 @@ class ViralVideoWorkflowEngine:
                 title=project.title,
                 description=project.description,
                 tags=project.tags,
-                topic=project.config.topic
+                topic=project.config.topic,
+                target_audience=project.config.audience,
+                language=project.config.language
             )
             
-            # Update with SEO-optimized content
-            project.title = seo_data['optimized_title']
-            project.description = seo_data['optimized_description']
-            project.tags = seo_data['optimized_tags']
+            # Update with SEO-optimized content only if viral optimization is enabled
+            if project.config.viral_optimization:
+                project.title = seo_data['optimized_title']
+                project.description = seo_data['optimized_description']
+                project.tags = seo_data['optimized_tags']
+                logger.info(f"✅ SEO Score: {seo_data['seo_score']}/100")
+            else:
+                # Just add SEO data without changing original content
+                logger.info("📊 SEO analysis completed (viral optimization disabled)")
             
             return WorkflowResult(
                 step=WorkflowStep.SEO_OPTIMIZATION,
@@ -369,9 +393,11 @@ class ViralVideoWorkflowEngine:
             )
             
         except Exception as e:
+            logger.warning(f"⚠️ SEO optimization failed, continuing without SEO: {str(e)}")
             return WorkflowResult(
                 step=WorkflowStep.SEO_OPTIMIZATION,
-                status=WorkflowStatus.FAILED,
+                status=WorkflowStatus.SUCCESS,  # Don't fail the entire workflow
+                data={'error': str(e), 'message': 'SEO optimization failed but workflow continues'},
                 error=str(e),
                 execution_time=time.time() - start_time
             )

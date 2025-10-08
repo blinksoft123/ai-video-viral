@@ -1,5 +1,9 @@
 # 🚀 Viral AI Video Automation System
 
+[![SEO Optimized](https://img.shields.io/badge/SEO-Optimized-green)](docs/SEO_OPTIMIZATION.md)
+[![YouTube Ready](https://img.shields.io/badge/YouTube-Ready-red)](https://youtube.com)
+[![AI Powered](https://img.shields.io/badge/AI-Powered-blue)](src/enhancers/)
+
 **COMPLETE END-TO-END SOLUTION**: An enterprise-grade AI-powered system for generating, creating, and posting viral YouTube videos and Shorts automatically. From topic to published video in under 15 minutes!
 
 ## 🎯 System Overview

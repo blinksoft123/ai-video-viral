@@ -94,6 +94,13 @@ class VideoRequest(BaseModel):
     format: str = Field(default="16:9", pattern="^(16:9|9:16)$", description="Video format")
     voice_style: str = Field(default="conversational", max_length=50, description="Voice style")
     thumbnail_style: str = Field(default="eye-catching", max_length=50, description="Thumbnail style")
+    
+    # SEO Parameters
+    seo_enabled: bool = Field(default=True, description="Enable SEO optimization")
+    target_keywords: List[str] = Field(default=[], description="Target keywords for SEO")
+    viral_optimization: bool = Field(default=True, description="Enable viral optimization")
+    hashtags_count: int = Field(default=5, ge=1, le=10, description="Number of hashtags to generate")
+    competition_analysis: bool = Field(default=True, description="Enable competition analysis")
 
 
 class ProjectStatus(BaseModel):
@@ -165,7 +172,13 @@ async def create_video(
             max_words=video_request.max_words,
             video_format=video_request.format,
             voice_style=video_request.voice_style,
-            thumbnail_style=video_request.thumbnail_style
+            thumbnail_style=video_request.thumbnail_style,
+            # SEO Configuration
+            seo_enabled=video_request.seo_enabled,
+            target_keywords=video_request.target_keywords,
+            viral_optimization=video_request.viral_optimization,
+            hashtags_count=video_request.hashtags_count,
+            competition_analysis=video_request.competition_analysis
         )
         
         # Start video creation in background
@@ -534,6 +547,64 @@ async def get_user_credits():
     except Exception as e:
         logger.error(f"Failed to get user credits: {e}")
         return {"balance": 10.0, "total_purchased": 10.0, "total_used": 0.0}
+
+
+# SEO Analysis API endpoints
+class SEOAnalysisRequest(BaseModel):
+    title: str = Field(..., min_length=1, max_length=200, description="Video title")
+    description: str = Field(default="", max_length=2000, description="Video description")
+    tags: List[str] = Field(default=[], description="Video tags")
+    topic: str = Field(..., min_length=1, max_length=100, description="Video topic")
+    target_audience: str = Field(default="jeunes adultes", description="Target audience")
+    language: str = Field(default="french", pattern="^(french|english)$", description="Content language")
+
+
+@app.post("/api/analyze-seo")
+async def analyze_seo(seo_request: SEOAnalysisRequest):
+    """
+    Analyze SEO of video content and provide optimization suggestions
+    """
+    try:
+        logger.info(f"🔍 Starting SEO analysis for: {seo_request.title}")
+        
+        # Import SEO AI module
+        from enhancers.seo_ai import SEOAI
+        seo_ai = SEOAI()
+        
+        # Perform SEO optimization
+        seo_results = await seo_ai.optimize_for_youtube(
+            title=seo_request.title,
+            description=seo_request.description,
+            tags=seo_request.tags,
+            topic=seo_request.topic,
+            target_audience=seo_request.target_audience,
+            language=seo_request.language
+        )
+        
+        return {
+            "success": True,
+            "analysis": {
+                "seo_score": seo_results['seo_score'],
+                "primary_keywords": seo_results['primary_keywords'],
+                "secondary_keywords": seo_results['secondary_keywords'],
+                "hashtags": seo_results['hashtags'],
+                "improvements": seo_results['improvements']
+            },
+            "optimized_content": {
+                "title": seo_results['optimized_title'],
+                "description": seo_results['optimized_description'],
+                "tags": seo_results['optimized_tags']
+            },
+            "original_content": {
+                "title": seo_request.title,
+                "description": seo_request.description,
+                "tags": seo_request.tags
+            }
+        }
+        
+    except Exception as e:
+        logger.error(f"💥 SEO analysis failed: {str(e)}")
+        raise HTTPException(status_code=500, detail=f"SEO analysis failed: {str(e)}")
 
 
 @app.get("/api/user/usage-stats")
