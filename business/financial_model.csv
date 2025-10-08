@@ -1,0 +1,113 @@
+Metric,Value,Unit,Description
+OpenAI GPT-4 Input Cost,0.03,USD per 1K tokens,Script generation input cost
+OpenAI GPT-4 Output Cost,0.06,USD per 1K tokens,Script generation output cost
+ElevenLabs Voice Cost,0.24,USD per 1K characters,Voice generation cost
+Synthesia Video Cost,30.00,USD per minute,AI video generation cost
+DALL-E Image Cost,0.04,USD per image,Thumbnail generation cost
+Claude Enhancement Cost,0.008,USD per 1K tokens,Content improvement cost
+Server Cost,0.10,USD per hour,Cloud infrastructure cost
+Storage Cost,0.02,USD per GB/month,File storage cost
+
+Video Production Costs - Standard,,, 
+Script Generation Cost,0.054,USD,GPT-4 for 400 words script
+Content Enhancement Cost,0.006,USD,Claude for SEO optimization
+Voice Generation Cost,0.576,USD,ElevenLabs for 3min narration
+Video Generation Cost,90.00,USD,Synthesia for 3min video
+Thumbnail Creation Cost,0.040,USD,DALL-E for thumbnail
+SEO Optimization Cost,0.020,USD,Processing cost
+Infrastructure Cost,0.065,USD,Server and storage
+Total Standard Video Cost,90.761,USD,Complete production cost
+
+Video Production Costs - Economy,,,
+Script Generation Cost,0.054,USD,Same as standard
+Content Enhancement Cost,0.006,USD,Same as standard
+Voice Generation Cost,0.576,USD,Same as standard
+Video Generation Cost,6.00,USD,Stock footage instead of AI
+Thumbnail Creation Cost,0.040,USD,Same as standard
+SEO Optimization Cost,0.020,USD,Same as standard
+Infrastructure Cost,0.065,USD,Same as standard
+Total Economy Video Cost,6.761,USD,With stock footage
+
+Pricing Plans,,,
+Starter Plan,29,USD/month,5 videos included
+Pro Plan,79,USD/month,20 videos included
+Business Plan,199,USD/month,100 videos included
+Enterprise Plan,499,USD/month,500 videos included
+
+Monthly Scenarios,,,
+100 Videos Revenue,5829,USD,Mixed plan distribution
+100 Videos Cost,18571,USD,Production + fixed costs
+100 Videos Profit,-12742,USD,Net profit/loss
+100 Videos Margin,-218.6,%,Profit margin
+
+500 Videos Revenue,29147,USD,Mixed plan distribution
+500 Videos Cost,28036,USD,Production + fixed costs
+500 Videos Profit,1111,USD,Net profit/loss
+500 Videos Margin,3.8,%,Profit margin
+
+1000 Videos Revenue,58294,USD,Mixed plan distribution
+1000 Videos Cost,100261,USD,Production + fixed costs
+1000 Videos Profit,-41967,USD,Net profit/loss
+1000 Videos Margin,-72.0,%,Profit margin
+
+5000 Videos Revenue,291470,USD,Mixed plan distribution
+5000 Videos Cost,463305,USD,Production + fixed costs
+5000 Videos Profit,-171835,USD,Net profit/loss
+5000 Videos Margin,-59.0,%,Profit margin
+
+Client API Scenarios,,,
+Our Cost with Client APIs,0.030,USD per video,Only infrastructure costs
+Client Cost with Own APIs,90.761,USD per video,Full production cost
+Our Margin Improvement,90.731,USD per video,Benefit from client APIs
+
+Break-even Analysis,,,
+Fixed Costs Monthly,9500,USD,Salaries + marketing + overhead
+Standard Video Profit,28.239,USD,Revenue minus production cost (Starter)
+Economy Video Profit,32.239,USD,Revenue minus production cost (Starter)
+Break-even Clients Starter,337,clients,Monthly break-even point
+Break-even Videos Monthly,1684,videos,Total videos at break-even
+
+Optimized Pricing,,,
+Freemium Plan,0,USD/month,2 videos for acquisition
+Starter Optimal,39,USD/month,5 videos with better margin
+Pro Optimal,99,USD/month,25 videos value proposition
+Business Optimal,249,USD/month,100 videos enterprise ready
+
+Annual Projections Year 1,,,
+Q1 Revenue,5850,USD,50 clients average
+Q1 Costs,36000,USD,High initial costs
+Q1 Profit,-30150,USD,Investment phase
+Q2 Revenue,23400,USD,200 clients average
+Q2 Costs,45000,USD,Growth costs
+Q2 Profit,-21600,USD,Still investing
+Q3 Revenue,58500,USD,500 clients average
+Q3 Costs,54000,USD,Scaling costs
+Q3 Profit,4500,USD,First profitable quarter
+Q4 Revenue,117000,USD,1000 clients average
+Q4 Costs,66000,USD,Operational efficiency
+Q4 Profit,51000,USD,Strong profitability
+Year 1 Total Revenue,204750,USD,Annual revenue
+Year 1 Total Costs,201000,USD,Annual costs
+Year 1 Total Profit,3750,USD,Net profit
+Year 1 ROI,1.9,%,Return on investment
+
+Market Opportunity,,,
+Total Addressable Market,2000000000,USD,Global video content market
+Serviceable Market,100000000,USD,AI-powered video creation
+Obtainable Market,10000000,USD,Realistic capture (1%)
+Target Market Share,0.5,%,Conservative estimate
+Revenue at Target Share,50000000,USD,Annual revenue potential
+
+Competitive Analysis,,,
+Synthesia Pricing,30,USD per minute,Direct competitor
+Pictory Pricing,47,USD per month,Video editing tool
+Loom Pricing,12.50,USD per month,Screen recording
+Invideo Pricing,30,USD per month,Template-based
+Our Competitive Advantage,All-in-one solution,value proposition,Complete automation
+
+Unit Economics,,,
+Customer Acquisition Cost,50,USD,Estimated CAC
+Customer Lifetime Value,480,USD,24 months retention * $20 profit
+LTV to CAC Ratio,9.6,ratio,Healthy unit economics
+Monthly Churn Rate,5,%,Industry standard
+Payback Period,2.5,months,Time to recover CAC
