@@ -1,0 +1,34 @@
+# Requirements optimisés pour Vercel
+# FastAPI et serveur
+fastapi==0.104.1
+uvicorn[standard]==0.24.0
+
+# Base de données
+sqlalchemy==2.0.23
+
+# Authentification
+bcrypt==4.1.2
+PyJWT==2.8.0
+python-multipart==0.0.6
+
+# Validation des données
+pydantic==2.5.0
+email-validator==2.1.0
+
+# Paiements
+stripe==7.5.0
+
+# Templates et utilitaires
+jinja2==3.1.2
+python-dotenv==1.0.0
+
+# Clients HTTP
+httpx==0.25.2
+aiofiles==23.2.1
+
+# SEO et IA (versions compatibles Vercel)
+openai==1.3.5
+
+# Utilitaires
+python-dateutil==2.8.2
+pillow==10.1.0

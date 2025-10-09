@@ -1,40 +1,64 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="fr">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>🚀 Viral AI Video Automation</title>
-    <link href="https://cdn.jsdelivr.net/npm/tailwindcss@2.2.19/dist/tailwind.min.css" rel="stylesheet">
-    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    <title>Viral AI Video Automation - Accueil</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script defer src="https://unpkg.com/alpinejs@3.x.x/dist/cdn.min.js"></script>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
     <style>
-        .gradient-bg { background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); }
-        .card-shadow { box-shadow: 0 10px 25px rgba(0,0,0,0.1); }
-        .pulse-border { animation: pulse-border 2s infinite; }
-        @keyframes pulse-border {
-            0%, 100% { border-color: #667eea; }
-            50% { border-color: #764ba2; }
+        .gradient-bg {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        }
+        .glass-effect {
+            backdrop-filter: blur(10px);
+            background: rgba(255, 255, 255, 0.1);
+            border: 1px solid rgba(255, 255, 255, 0.2);
         }
     </style>
 </head>
-<body class="bg-gray-50">
-    <!-- Header -->
-    <header class="gradient-bg text-white py-6">
-        <div class="container mx-auto px-4">
-            <div class="flex items-center justify-between">
-                <div class="flex items-center">
-                    <i class="fas fa-rocket text-3xl mr-3"></i>
-                    <h1 class="text-3xl font-bold">Viral AI Video Automation</h1>
-                </div>
-                <nav class="hidden md:flex space-x-6">
-                    <a href="/" class="text-yellow-300 font-semibold">Home</a>
-                    <a href="/dashboard" class="hover:text-yellow-300 transition">Dashboard</a>
-                    <a href="/billing" class="hover:text-yellow-300 transition">Billing</a>
-                    <a href="/settings" class="hover:text-yellow-300 transition">Settings</a>
-                    <a href="#templates" class="hover:text-yellow-300 transition">Templates</a>
-                </nav>
+<body class="bg-gray-900 text-white" x-data="appData()">
+    <!-- Navigation -->
+    <nav class="glass-effect fixed w-full z-50 px-6 py-4">
+        <div class="max-w-7xl mx-auto flex justify-between items-center">
+            <div class="flex items-center space-x-3">
+                <i class="fas fa-video text-2xl text-purple-400"></i>
+                <span class="text-xl font-bold">Viral AI</span>
+            </div>
+            
+            <div class="hidden md:flex items-center space-x-8">
+                <a href="#features" class="hover:text-purple-400 transition">Fonctionnalités</a>
+                <a href="#pricing" class="hover:text-purple-400 transition">Tarifs</a>
+                <a href="#demo" class="hover:text-purple-400 transition">Démo</a>
+            </div>
+            
+            <div class="flex items-center space-x-4">
+                <template x-if="!isLoggedIn">
+                    <div class="flex space-x-4">
+                        <button @click="showLogin = true" class="px-4 py-2 border border-purple-400 rounded-lg hover:bg-purple-400 hover:text-white transition">
+                            Connexion
+                        </button>
+                        <button @click="showSignup = true" class="px-4 py-2 bg-purple-600 rounded-lg hover:bg-purple-700 transition">
+                            Inscription
+                        </button>
+                    </div>
+                </template>
+                
+                <template x-if="isLoggedIn">
+                    <div class="flex items-center space-x-4">
+                        <span class="text-sm">Bonjour, <span x-text="user.name"></span></span>
+                        <a href="/dashboard" class="px-4 py-2 bg-green-600 rounded-lg hover:bg-green-700 transition">
+                            Dashboard
+                        </a>
+                        <button @click="logout()" class="px-4 py-2 border border-gray-400 rounded-lg hover:bg-gray-700 transition">
+                            Déconnexion
+                        </button>
+                    </div>
+                </template>
             </div>
         </div>
-    </header>
+    </nav>
 
     <!-- Hero Section -->
     <section class="py-16">

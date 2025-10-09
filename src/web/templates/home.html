@@ -1,0 +1,540 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Viral AI Video Automation - Accueil</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script defer src="https://unpkg.com/alpinejs@3.x.x/dist/cdn.min.js"></script>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    <style>
+        .gradient-bg {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        }
+        .glass-effect {
+            backdrop-filter: blur(10px);
+            background: rgba(255, 255, 255, 0.1);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+        }
+    </style>
+</head>
+<body class="bg-gray-900 text-white" x-data="appData()">
+
+    <!-- Navigation -->
+    <nav class="glass-effect fixed w-full z-50 px-6 py-4">
+        <div class="max-w-7xl mx-auto flex justify-between items-center">
+            <div class="flex items-center space-x-3">
+                <i class="fas fa-video text-2xl text-purple-400"></i>
+                <span class="text-xl font-bold">Viral AI</span>
+            </div>
+            
+            <div class="hidden md:flex items-center space-x-8">
+                <a href="#features" class="hover:text-purple-400 transition">Fonctionnalités</a>
+                <a href="#pricing" class="hover:text-purple-400 transition">Tarifs</a>
+                <a href="/seo-demo" class="hover:text-purple-400 transition">Démo</a>
+            </div>
+            
+            <div class="flex items-center space-x-4">
+                <template x-if="!isLoggedIn">
+                    <div class="flex space-x-4">
+                        <button @click="showLogin = true" class="px-4 py-2 border border-purple-400 rounded-lg hover:bg-purple-400 hover:text-white transition">
+                            Connexion
+                        </button>
+                        <button @click="showSignup = true" class="px-4 py-2 bg-purple-600 rounded-lg hover:bg-purple-700 transition">
+                            Inscription
+                        </button>
+                    </div>
+                </template>
+                
+                <template x-if="isLoggedIn">
+                    <div class="flex items-center space-x-4">
+                        <span class="text-sm">Bonjour, <span x-text="user.name"></span></span>
+                        <a href="/dashboard" class="px-4 py-2 bg-green-600 rounded-lg hover:bg-green-700 transition">
+                            Dashboard
+                        </a>
+                        <button @click="logout()" class="px-4 py-2 border border-gray-400 rounded-lg hover:bg-gray-700 transition">
+                            Déconnexion
+                        </button>
+                    </div>
+                </template>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Hero Section -->
+    <section class="gradient-bg min-h-screen flex items-center pt-20">
+        <div class="max-w-7xl mx-auto px-6 text-center">
+            <div class="max-w-4xl mx-auto">
+                <h1 class="text-5xl md:text-7xl font-bold mb-6 leading-tight">
+                    Créez des Vidéos
+                    <span class="text-transparent bg-clip-text bg-gradient-to-r from-purple-400 to-pink-400">
+                        Virales
+                    </span>
+                    avec l'IA
+                </h1>
+                
+                <p class="text-xl md:text-2xl mb-8 text-gray-200">
+                    Système complet d'automatisation vidéo avec <strong>optimisation SEO intégrée</strong>.
+                    De l'idée à la vidéo publiée en moins de 15 minutes !
+                </p>
+                
+                <div class="flex flex-col md:flex-row gap-6 justify-center items-center mb-12">
+                    <template x-if="!isLoggedIn">
+                        <div class="flex flex-col md:flex-row gap-4">
+                            <button @click="showSignup = true" class="px-8 py-4 bg-white text-purple-900 font-bold rounded-lg hover:bg-gray-100 transition text-lg">
+                                <i class="fas fa-rocket mr-2"></i>
+                                Commencer Gratuitement
+                            </button>
+                            <a href="/seo-demo" class="px-8 py-4 border-2 border-white rounded-lg hover:bg-white hover:text-purple-900 transition text-lg">
+                                <i class="fas fa-play mr-2"></i>
+                                Voir la Démo SEO
+                            </a>
+                        </div>
+                    </template>
+                    
+                    <template x-if="isLoggedIn">
+                        <div class="flex flex-col md:flex-row gap-4">
+                            <button @click="createVideo()" class="px-8 py-4 bg-white text-purple-900 font-bold rounded-lg hover:bg-gray-100 transition text-lg">
+                                <i class="fas fa-plus mr-2"></i>
+                                Créer une Vidéo
+                            </button>
+                            <a href="/dashboard" class="px-8 py-4 border-2 border-white rounded-lg hover:bg-white hover:text-purple-900 transition text-lg">
+                                <i class="fas fa-chart-line mr-2"></i>
+                                Mon Dashboard
+                            </a>
+                        </div>
+                    </template>
+                </div>
+                
+                <!-- Stats -->
+                <div class="grid grid-cols-1 md:grid-cols-3 gap-8 max-w-3xl mx-auto">
+                    <div class="text-center">
+                        <div class="text-3xl font-bold text-purple-300">10,000+</div>
+                        <div class="text-gray-300">Vidéos Créées</div>
+                    </div>
+                    <div class="text-center">
+                        <div class="text-3xl font-bold text-purple-300">95%</div>
+                        <div class="text-gray-300">Score SEO Moyen</div>
+                    </div>
+                    <div class="text-center">
+                        <div class="text-3xl font-bold text-purple-300">15 min</div>
+                        <div class="text-gray-300">Temps de Création</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Features Section -->
+    <section id="features" class="py-20 bg-gray-800">
+        <div class="max-w-7xl mx-auto px-6">
+            <div class="text-center mb-16">
+                <h2 class="text-4xl font-bold mb-4">Fonctionnalités Puissantes</h2>
+                <p class="text-xl text-gray-300">Tout ce dont vous avez besoin pour créer des vidéos virales</p>
+            </div>
+            
+            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
+                <div class="glass-effect p-6 rounded-xl">
+                    <div class="text-purple-400 text-3xl mb-4">
+                        <i class="fas fa-brain"></i>
+                    </div>
+                    <h3 class="text-xl font-bold mb-3">IA Génération Script</h3>
+                    <p class="text-gray-300">Scripts viraux générés automatiquement par GPT-4 et Claude, optimisés pour l'engagement maximum.</p>
+                </div>
+                
+                <div class="glass-effect p-6 rounded-xl border-2 border-purple-400">
+                    <div class="text-purple-400 text-3xl mb-4">
+                        <i class="fas fa-search"></i>
+                    </div>
+                    <h3 class="text-xl font-bold mb-3">🔥 Optimisation SEO</h3>
+                    <p class="text-gray-300">Titres, descriptions, tags et hashtags optimisés automatiquement pour YouTube avec score SEO 85+.</p>
+                    <div class="mt-3 text-sm text-purple-300">✨ Nouvelle fonctionnalité v2.0</div>
+                </div>
+                
+                <div class="glass-effect p-6 rounded-xl">
+                    <div class="text-purple-400 text-3xl mb-4">
+                        <i class="fas fa-video"></i>
+                    </div>
+                    <h3 class="text-xl font-bold mb-3">Création Vidéo IA</h3>
+                    <p class="text-gray-300">Avatars Synthesia, voix ElevenLabs, et images DALL-E pour des vidéos professionnelles.</p>
+                </div>
+                
+                <div class="glass-effect p-6 rounded-xl">
+                    <div class="text-purple-400 text-3xl mb-4">
+                        <i class="fas fa-image"></i>
+                    </div>
+                    <h3 class="text-xl font-bold mb-3">Miniatures Optimisées</h3>
+                    <p class="text-gray-300">Thumbnails accrocheuses générées par IA pour maximiser le taux de clic.</p>
+                </div>
+                
+                <div class="glass-effect p-6 rounded-xl">
+                    <div class="text-purple-400 text-3xl mb-4">
+                        <i class="fas fa-upload"></i>
+                    </div>
+                    <h3 class="text-xl font-bold mb-3">Upload Automatique</h3>
+                    <p class="text-gray-300">Publication directe sur YouTube avec métadonnées optimisées et programmation.</p>
+                </div>
+                
+                <div class="glass-effect p-6 rounded-xl">
+                    <div class="text-purple-400 text-3xl mb-4">
+                        <i class="fas fa-chart-line"></i>
+                    </div>
+                    <h3 class="text-xl font-bold mb-3">Analytics Avancées</h3>
+                    <p class="text-gray-300">Suivi des performances en temps réel avec recommandations d'amélioration.</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Pricing Section -->
+    <section id="pricing" class="py-20 bg-gray-900">
+        <div class="max-w-7xl mx-auto px-6">
+            <div class="text-center mb-16">
+                <h2 class="text-4xl font-bold mb-4">Choisissez Votre Plan</h2>
+                <p class="text-xl text-gray-300">Des options adaptées à tous les créateurs</p>
+            </div>
+            
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-8 max-w-5xl mx-auto">
+                <!-- Free Plan -->
+                <div class="glass-effect p-8 rounded-xl">
+                    <h3 class="text-2xl font-bold mb-2">Gratuit</h3>
+                    <div class="text-4xl font-bold mb-6">0€<span class="text-lg font-normal text-gray-400">/mois</span></div>
+                    <ul class="space-y-3 mb-8">
+                        <li class="flex items-center"><i class="fas fa-check text-green-400 mr-3"></i>3 vidéos/mois</li>
+                        <li class="flex items-center"><i class="fas fa-check text-green-400 mr-3"></i>Optimisation SEO de base</li>
+                        <li class="flex items-center"><i class="fas fa-check text-green-400 mr-3"></i>Templates standards</li>
+                        <li class="flex items-center"><i class="fas fa-times text-red-400 mr-3"></i>Pas d'avatar IA</li>
+                    </ul>
+                    <button @click="selectPlan('free')" class="w-full py-3 border border-purple-400 rounded-lg hover:bg-purple-400 hover:text-white transition">
+                        Commencer Gratuitement
+                    </button>
+                </div>
+                
+                <!-- Pro Plan -->
+                <div class="glass-effect p-8 rounded-xl border-2 border-purple-400 relative">
+                    <div class="absolute -top-4 left-1/2 transform -translate-x-1/2 bg-purple-600 px-4 py-1 rounded-full text-sm">
+                        Populaire
+                    </div>
+                    <h3 class="text-2xl font-bold mb-2">Pro</h3>
+                    <div class="text-4xl font-bold mb-6">29€<span class="text-lg font-normal text-gray-400">/mois</span></div>
+                    <ul class="space-y-3 mb-8">
+                        <li class="flex items-center"><i class="fas fa-check text-green-400 mr-3"></i>50 vidéos/mois</li>
+                        <li class="flex items-center"><i class="fas fa-check text-green-400 mr-3"></i>SEO avancé + score</li>
+                        <li class="flex items-center"><i class="fas fa-check text-green-400 mr-3"></i>Avatars IA premium</li>
+                        <li class="flex items-center"><i class="fas fa-check text-green-400 mr-3"></i>Voix ElevenLabs</li>
+                    </ul>
+                    <button @click="selectPlan('pro')" class="w-full py-3 bg-purple-600 rounded-lg hover:bg-purple-700 transition">
+                        Choisir Pro
+                    </button>
+                </div>
+                
+                <!-- Enterprise Plan -->
+                <div class="glass-effect p-8 rounded-xl">
+                    <h3 class="text-2xl font-bold mb-2">Enterprise</h3>
+                    <div class="text-4xl font-bold mb-6">99€<span class="text-lg font-normal text-gray-400">/mois</span></div>
+                    <ul class="space-y-3 mb-8">
+                        <li class="flex items-center"><i class="fas fa-check text-green-400 mr-3"></i>Vidéos illimitées</li>
+                        <li class="flex items-center"><i class="fas fa-check text-green-400 mr-3"></i>IA personnalisée</li>
+                        <li class="flex items-center"><i class="fas fa-check text-green-400 mr-3"></i>Support prioritaire</li>
+                        <li class="flex items-center"><i class="fas fa-check text-green-400 mr-3"></i>API dédiée</li>
+                    </ul>
+                    <button @click="selectPlan('enterprise')" class="w-full py-3 border border-purple-400 rounded-lg hover:bg-purple-400 hover:text-white transition">
+                        Contactez-nous
+                    </button>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- CTA Section -->
+    <section class="py-20 gradient-bg">
+        <div class="max-w-4xl mx-auto text-center px-6">
+            <h2 class="text-4xl font-bold mb-6">Prêt à Révolutionner Votre Création Vidéo ?</h2>
+            <p class="text-xl mb-8 text-gray-200">
+                Rejoignez des milliers de créateurs qui utilisent déjà l'IA pour créer des vidéos virales
+            </p>
+            <template x-if="!isLoggedIn">
+                <button @click="showSignup = true" class="px-8 py-4 bg-white text-purple-900 font-bold rounded-lg hover:bg-gray-100 transition text-lg">
+                    <i class="fas fa-rocket mr-2"></i>
+                    Commencer Maintenant
+                </button>
+            </template>
+        </div>
+    </section>
+
+    <!-- Login Modal -->
+    <div x-show="showLogin" x-transition class="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50" @click.self="showLogin = false">
+        <div class="bg-gray-800 p-8 rounded-xl max-w-md w-full mx-4">
+            <div class="flex justify-between items-center mb-6">
+                <h3 class="text-2xl font-bold">Connexion</h3>
+                <button @click="showLogin = false" class="text-gray-400 hover:text-white">
+                    <i class="fas fa-times"></i>
+                </button>
+            </div>
+            
+            <form @submit.prevent="login()">
+                <div class="mb-4">
+                    <label class="block text-sm font-bold mb-2">Email</label>
+                    <input x-model="loginForm.email" type="email" required class="w-full px-3 py-2 bg-gray-700 border border-gray-600 rounded-lg focus:outline-none focus:border-purple-400">
+                </div>
+                
+                <div class="mb-6">
+                    <label class="block text-sm font-bold mb-2">Mot de passe</label>
+                    <input x-model="loginForm.password" type="password" required class="w-full px-3 py-2 bg-gray-700 border border-gray-600 rounded-lg focus:outline-none focus:border-purple-400">
+                </div>
+                
+                <button type="submit" class="w-full py-3 bg-purple-600 rounded-lg hover:bg-purple-700 transition">
+                    Se Connecter
+                </button>
+                
+                <p class="mt-4 text-center text-gray-400">
+                    Pas encore de compte ? 
+                    <button @click="showLogin = false; showSignup = true" class="text-purple-400 hover:underline">
+                        Inscrivez-vous
+                    </button>
+                </p>
+            </form>
+        </div>
+    </div>
+
+    <!-- Signup Modal -->
+    <div x-show="showSignup" x-transition class="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50" @click.self="showSignup = false">
+        <div class="bg-gray-800 p-8 rounded-xl max-w-md w-full mx-4">
+            <div class="flex justify-between items-center mb-6">
+                <h3 class="text-2xl font-bold">Inscription</h3>
+                <button @click="showSignup = false" class="text-gray-400 hover:text-white">
+                    <i class="fas fa-times"></i>
+                </button>
+            </div>
+            
+            <form @submit.prevent="signup()">
+                <div class="mb-4">
+                    <label class="block text-sm font-bold mb-2">Nom complet</label>
+                    <input x-model="signupForm.name" type="text" required class="w-full px-3 py-2 bg-gray-700 border border-gray-600 rounded-lg focus:outline-none focus:border-purple-400">
+                </div>
+                
+                <div class="mb-4">
+                    <label class="block text-sm font-bold mb-2">Email</label>
+                    <input x-model="signupForm.email" type="email" required class="w-full px-3 py-2 bg-gray-700 border border-gray-600 rounded-lg focus:outline-none focus:border-purple-400">
+                </div>
+                
+                <div class="mb-6">
+                    <label class="block text-sm font-bold mb-2">Mot de passe</label>
+                    <input x-model="signupForm.password" type="password" required minlength="6" class="w-full px-3 py-2 bg-gray-700 border border-gray-600 rounded-lg focus:outline-none focus:border-purple-400">
+                </div>
+                
+                <button type="submit" class="w-full py-3 bg-purple-600 rounded-lg hover:bg-purple-700 transition">
+                    S'inscrire Gratuitement
+                </button>
+                
+                <p class="mt-4 text-center text-gray-400">
+                    Déjà un compte ? 
+                    <button @click="showSignup = false; showLogin = true" class="text-purple-400 hover:underline">
+                        Connectez-vous
+                    </button>
+                </p>
+            </form>
+        </div>
+    </div>
+
+    <!-- Success Message -->
+    <div x-show="showSuccess" x-transition class="fixed top-4 right-4 bg-green-600 text-white px-6 py-3 rounded-lg z-50">
+        <i class="fas fa-check mr-2"></i>
+        <span x-text="successMessage"></span>
+    </div>
+
+    <!-- Create Video Modal -->
+    <div x-show="showCreateVideo" x-transition class="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50" @click.self="showCreateVideo = false">
+        <div class="bg-gray-800 p-8 rounded-xl max-w-lg w-full mx-4">
+            <div class="flex justify-between items-center mb-6">
+                <h3 class="text-2xl font-bold">Créer une Vidéo</h3>
+                <button @click="showCreateVideo = false" class="text-gray-400 hover:text-white">
+                    <i class="fas fa-times"></i>
+                </button>
+            </div>
+            
+            <form @submit.prevent="submitCreateVideo()">
+                <div class="mb-4">
+                    <label class="block text-sm font-bold mb-2">Sujet de la vidéo</label>
+                    <input x-model="createVideoForm.topic" type="text" required placeholder="Ex: Les 5 meilleures IA de 2024" class="w-full px-3 py-2 bg-gray-700 border border-gray-600 rounded-lg focus:outline-none focus:border-purple-400">
+                </div>
+                
+                <div class="mb-6">
+                    <label class="flex items-center space-x-2">
+                        <input x-model="createVideoForm.enableSeo" type="checkbox" checked class="rounded">
+                        <span class="text-sm font-bold">Activer l'optimisation SEO</span>
+                    </label>
+                    <p class="text-sm text-gray-400 mt-1">Recommandé pour maximiser la découverte</p>
+                </div>
+                
+                <button type="submit" class="w-full py-3 bg-purple-600 rounded-lg hover:bg-purple-700 transition">
+                    <i class="fas fa-magic mr-2"></i>
+                    Créer la Vidéo
+                </button>
+            </form>
+        </div>
+    </div>
+
+    <script>
+        function appData() {
+            return {
+                showLogin: false,
+                showSignup: false,
+                showCreateVideo: false,
+                showSuccess: false,
+                successMessage: '',
+                isLoggedIn: localStorage.getItem('userToken') ? true : false,
+                user: JSON.parse(localStorage.getItem('userData') || '{}'),
+                loginForm: {
+                    email: '',
+                    password: ''
+                },
+                signupForm: {
+                    name: '',
+                    email: '',
+                    password: ''
+                },
+                createVideoForm: {
+                    topic: '',
+                    enableSeo: true
+                },
+                
+                init() {
+                    // Check if user is already logged in
+                    if (this.isLoggedIn && !this.user.name) {
+                        this.user = { name: 'Utilisateur', email: 'user@example.com' };
+                    }
+                },
+                
+                async login() {
+                    try {
+                        // Simulate API call
+                        await new Promise(resolve => setTimeout(resolve, 500));
+                        
+                        // Mock successful login
+                        const userData = {
+                            id: 1,
+                            name: this.extractNameFromEmail(this.loginForm.email),
+                            email: this.loginForm.email,
+                            plan: 'free'
+                        };
+                        
+                        localStorage.setItem('userToken', 'demo-token-' + Date.now());
+                        localStorage.setItem('userData', JSON.stringify(userData));
+                        
+                        this.isLoggedIn = true;
+                        this.user = userData;
+                        this.showLogin = false;
+                        this.showSuccessMessage('Connexion réussie ! Bienvenue !');
+                        
+                        // Reset form
+                        this.loginForm = { email: '', password: '' };
+                        
+                    } catch (error) {
+                        alert('Erreur de connexion. Veuillez réessayer.');
+                    }
+                },
+                
+                async signup() {
+                    try {
+                        // Simulate API call
+                        await new Promise(resolve => setTimeout(resolve, 500));
+                        
+                        // Mock successful signup
+                        const userData = {
+                            id: Date.now(),
+                            name: this.signupForm.name,
+                            email: this.signupForm.email,
+                            plan: 'free'
+                        };
+                        
+                        localStorage.setItem('userToken', 'demo-token-' + Date.now());
+                        localStorage.setItem('userData', JSON.stringify(userData));
+                        
+                        this.isLoggedIn = true;
+                        this.user = userData;
+                        this.showSignup = false;
+                        this.showSuccessMessage('Inscription réussie ! Bienvenue dans Viral AI !');
+                        
+                        // Reset form
+                        this.signupForm = { name: '', email: '', password: '' };
+                        
+                    } catch (error) {
+                        alert('Erreur d\'inscription. Veuillez réessayer.');
+                    }
+                },
+                
+                logout() {
+                    localStorage.removeItem('userToken');
+                    localStorage.removeItem('userData');
+                    this.isLoggedIn = false;
+                    this.user = {};
+                    this.showSuccessMessage('Déconnexion réussie ! À bientôt !');
+                },
+                
+                createVideo() {
+                    this.showCreateVideo = true;
+                },
+                
+                async submitCreateVideo() {
+                    try {
+                        const response = await fetch('/api/v2/create-video', {
+                            method: 'POST',
+                            headers: {
+                                'Content-Type': 'application/json',
+                            },
+                            body: JSON.stringify({
+                                topic: this.createVideoForm.topic,
+                                enable_seo: this.createVideoForm.enableSeo
+                            })
+                        });
+                        
+                        const result = await response.json();
+                        
+                        if (result.success) {
+                            this.showCreateVideo = false;
+                            this.showSuccessMessage('Vidéo en cours de création ! Redirecting vers le dashboard...');
+                            setTimeout(() => {
+                                window.location.href = '/dashboard';
+                            }, 2000);
+                        } else {
+                            alert('Erreur lors de la création de la vidéo: ' + result.message);
+                        }
+                    } catch (error) {
+                        alert('Erreur lors de la création de la vidéo: ' + error.message);
+                    }
+                },
+                
+                selectPlan(plan) {
+                    if (!this.isLoggedIn) {
+                        this.showSignup = true;
+                        return;
+                    }
+                    
+                    if (plan === 'free') {
+                        this.showSuccessMessage('Plan gratuit activé ! Créez votre première vidéo !');
+                        setTimeout(() => {
+                            this.createVideo();
+                        }, 1500);
+                    } else {
+                        this.showSuccessMessage('Redirection vers le paiement...');
+                        // In a real app, redirect to payment processor
+                    }
+                },
+                
+                extractNameFromEmail(email) {
+                    return email.split('@')[0].replace(/[._]/g, ' ').replace(/\b\w/g, l => l.toUpperCase());
+                },
+                
+                showSuccessMessage(message) {
+                    this.successMessage = message;
+                    this.showSuccess = true;
+                    setTimeout(() => {
+                        this.showSuccess = false;
+                    }, 3000);
+                }
+            }
+        }
+    </script>
+</body>
+</html>

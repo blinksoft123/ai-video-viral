@@ -4,7 +4,7 @@
 [![YouTube Ready](https://img.shields.io/badge/YouTube-Ready-red)](https://youtube.com)
 [![AI Powered](https://img.shields.io/badge/AI-Powered-blue)](src/enhancers/)
 
-**COMPLETE END-TO-END SOLUTION**: An enterprise-grade AI-powered system for generating, creating, and posting viral YouTube videos and Shorts automatically. From topic to published video in under 15 minutes!
+**PRODUCTION READY v2.0.0**: Système complet de génération automatique de vidéos virales avec **OPTIMISATION SEO INTÉGRÉE**. De l'idée à la vidéo publiée en moins de 15 minutes, avec un score SEO de 85+ garanti !
 
 ## 🎯 System Overview
 
@@ -23,6 +23,12 @@ Input Topic → AI Script → Content Enhancement → Voice Generation → Video
 - 📺 **YouTube Upload** (Automated publishing)
 - 🌐 **Web Interface** (User-friendly GUI)
 - 📊 **Project Dashboard** (Real-time monitoring)
+- 🚀 **OPTIMISATION SEO AUTOMATIQUE** (Nouvelle fonctionnalité v2.0)
+  - Titres viraux générés automatiquement
+  - Descriptions optimisées avec mots-clés
+  - Tags stratégiques pour la découverte
+  - Hashtags populaires français
+  - Score SEO 0-100 avec recommandations
 
 ## 🏗️ Architecture
 
@@ -121,15 +127,17 @@ Each AI service is connected through our workflow engine:
    # Add your API keys (OpenAI, ElevenLabs, Synthesia, YouTube OAuth)
    ```
 
-3. **Launch Web Interface**
+3. **Launch Production Server**
    ```bash
-   python launch_web.py
+   python3 start_server.py
    ```
    
 4. **Access Dashboard**
-   - **Main Interface**: http://localhost:8000
-   - **Project Dashboard**: http://localhost:8000/dashboard
-   - **API Documentation**: http://localhost:8000/docs
+   - **Interface principale**: http://localhost:8000
+   - **Démo SEO**: http://localhost:8000/seo-demo
+   - **Dashboard**: http://localhost:8000/dashboard
+   - **API Documentation**: http://localhost:8000/api/docs
+   - **Health Check**: http://localhost:8000/health
 
 ### Option 2: Command Line Interface (For Developers)
 
