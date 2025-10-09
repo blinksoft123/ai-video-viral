@@ -358,10 +358,4 @@ async def engine_stats():
         "last_updated": datetime.utcnow().isoformat() + "Z"
     })
 
-# Handler pour Vercel (export principal)
-def handler(request, context=None):
-    """Handler principal pour Vercel"""
-    return app
-
-# Export pour Vercel
-app = app
+# Export pour Vercel - l'app FastAPI est déjà définie au début
